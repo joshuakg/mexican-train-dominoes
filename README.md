@@ -15,7 +15,7 @@ those apps learned has to be learned again. Why this game is in
 | React Native | 0.86 |
 | React | 19.2 |
 | Bundle ID / package | `com.jkg.mexicantrain` |
-| Status | set up; the game itself is not built yet. App Store first (Google Play later, if it earns it) |
+| Status | in development: the rules are written, the screens are not. App Store first (Google Play later, if it earns it) |
 
 ## Setup
 
@@ -123,6 +123,8 @@ docs/                      store listing copy, one doc per release
 locales/                   per-language Info.plist text (the ATT prompt)
 plugins/                   config plugins (Kotlin metadata, Play portrait)
 src/
+  mexicanTrain.js          the rules, as pure functions over a game object
+  opponent.js              the computer player: what to do on a turn
   ads.js                   AdMob, consent, the interstitial
   haptics.js               tap and end-of-game feedback, all best-effort
   review.js                once-per-release in-app rating request
@@ -149,8 +151,8 @@ src/
 scripts/                   icon, metrics, App Store Connect
 ```
 
-The rules, the computer opponents, the game store and the table are 1.0.0's
-work.
+The rules and a first computer opponent are written and tested, but no
+screen uses them yet: the game store and the table are still to build.
 
 ## Releases and store listing
 

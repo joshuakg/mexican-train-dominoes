@@ -110,7 +110,7 @@ name, keywords, description, review notes — is in
 
 | Version | Theme | Status |
 |---|---|---|
-| [1.0.0](docs/releases/1.0.0.md) | launch: the game against computer opponents | planned |
+| [1.0.0](docs/releases/1.0.0.md) | launch: the game against computer opponents | in progress |
 
 ## Backlog (unscheduled)
 

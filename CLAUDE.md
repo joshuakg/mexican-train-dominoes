@@ -4,8 +4,8 @@ Mexican Train Dominoes, earning through AdMob. Set up on 2026-12-14 from
 `../minesweeper-mobile` (itself from `../tic-tac-toe-mobile`, the same
 developer's live app) and built on the same stack and conventions: Expo SDK
 57, React Native 0.86, styled-components, state in `@shipt/osmosis` stores.
-**Only the app shell exists: the game itself is 1.0.0's work**
-(`docs/releases/1.0.0.md`). Not on a store, and none of the store, AdMob or
+**The app shell and the rules exist; no screen plays the game yet**
+(`docs/releases/1.0.0.md` has what is left). Not on a store, and none of the store, AdMob or
 EAS setup has been done. **1.0.0 launches on the App Store only.** The
 README covers setup, ads and privacy, and the build and release mechanics —
 read the relevant section before touching builds, ads or native config.
@@ -178,22 +178,30 @@ this app doesn't have yet.
   - **A game in progress gets its own storage key**, because it is written
     on every move (Minesweeper's `validSavedGame` is the model). A 13-round
     game has to survive the app closing.
-- **The rules belong in pure functions** over a game object, apart from the
-  store and the screens, as Minesweeper's `minesweeper.js` is: the store
-  runs a move through them and keeps what comes back. Randomness (the
-  shuffle) comes in from the store, so tests and screenshot builds can seed
-  it.
+- **The rules live in `src/mexicanTrain.js`**, pure functions over a plain,
+  JSON-safe game object that return the same object for a move that isn't
+  allowed. Its header describes the game as played and every field. The
+  game store, when built, runs a move through them and keeps what comes
+  back.
+  - **Which rules** (first turn, doubles, scoring) are defaults among
+    common variants, listed in `docs/releases/1.0.0.md`. Change one there
+    and in the tests together.
+  - **Randomness comes in from the caller** (`newGame`, `nextRound`), so
+    tests and screenshot builds can seed it.
+  - **`src/opponent.js` is the computer player**: `chooseAction` for
+    whoever is on turn, `takeAction` to apply it. It reads the game through
+    the rules' own functions, never around them.
 - The settings sheet is deliberately short. Resist adding rows to it.
 - Don't recreate another Mexican Train app's look, name or artwork. The game
   is traditional; its rules are free to use.
 
 ## Checking work
 
-- `npx jest` — save validation and statistics, the ad timing, the rating
-  prompt, the string tables, the themes' contrast, and a smoke test that
-  mounts both screens and the settings sheet (`screens.test.js`,
-  react-test-renderer). The rules get their own tests, including random
-  games played to the end.
+- `npx jest` — the rules (each one on a table laid out by hand, then whole
+  games played by the computer for two, three and four players), save
+  validation and statistics, the ad timing, the rating prompt, the string
+  tables, the themes' contrast, and a smoke test that mounts both screens
+  and the settings sheet (`screens.test.js`, react-test-renderer).
 - `npx expo export --platform ios --output-dir <tmp dir>` catches bundling
   errors cheaply; a simulator build is the real check. It needs about 3 GB
   free — a build that fills the disk fails with "No space left on device".
