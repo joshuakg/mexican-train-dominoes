@@ -1,0 +1,43 @@
+node_modules/
+.expo/
+dist/
+web-build/
+
+# Native projects are generated from app.config.js by `expo prebuild`.
+# Nothing in them is hand-edited, so they stay out of git.
+/ios
+/android
+
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# Signing material — never commit these.
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+.env
+.env.local
+.DS_Store
+
+# Firebase Hosting deploy cache (the privacy policy site).
+.firebase/
+.DS_Store
+
+# Generated App Store screenshots (regenerate with npm run screenshots).
+screenshots/
+
+# Google Play service account key — a credential, never commit it.
+secrets/
+
+# App Store and AdMob metrics pulled by scripts/asc/ and scripts/admob/ —
+# business data, never committed.
+metrics/
+
+# Design handoffs from Claude Design (specs and mockups) — working notes, not
+# project docs. Anything worth keeping moves into docs/releases/.
+design-handoff/
