@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 // The app's numeric Apple ID, as in asc.mjs (which needs the API key, so it
 // isn't imported here). Until it is set there is nothing to look up.
-const APP_ID = null; // a number here, unlike asc.mjs's string
+const APP_ID = 6847671293; // a number here, unlike asc.mjs's string
 if (!APP_ID) {
   console.error('APP_ID is not set yet — see scripts/asc/asc.mjs.');
   process.exit(1);

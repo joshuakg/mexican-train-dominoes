@@ -56,14 +56,10 @@ if (!IOS_APP_ID) {
 const PAPER = '#F3EFE6';
 const NIGHT = '#14181F';
 
-// ─── ACTION REQUIRED BEFORE THE FIRST EAS BUILD ──────────────────────────────
-// The EAS project doesn't exist yet. `eas init` creates it and prints its ID;
-// paste that here by hand (eas init can't write to a JavaScript config). It
-// ties builds, submissions and OTA updates to this app, so once set, never
-// change it. While it is null the app has no update URL, which is fine for
-// local builds.
-// ─────────────────────────────────────────────────────────────────────────────
-const EAS_PROJECT_ID = null;
+// The EAS project, @joshuakg/mexican-train-mobile (created 2026-12-15 with
+// `eas init`). It ties builds, submissions and OTA updates to this app:
+// never change it.
+const EAS_PROJECT_ID = 'c1e3493b-9b89-43a1-9879-f922cfdb1900';
 
 // Single source of truth for the version, so `npm version patch` is all it
 // takes to bump and the two files can never disagree.

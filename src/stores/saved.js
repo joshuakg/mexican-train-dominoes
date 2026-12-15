@@ -5,7 +5,7 @@ import { MAX_PIP, MAX_PLAYERS, MIN_PLAYERS, ROUNDS, fullSet, handPips } from "..
 // mounting anything; the stores (settings, stats, game) hold the state.
 //
 // The settings and statistics are one object under one key (storage.js):
-//   { appearance, haptics, opponents, stats }
+//   { appearance, haptics, tileFace, opponents, stats }
 // Once a version has shipped, keep reading the shape it wrote.
 //
 // The game in progress is a second object under its own key, because it is
@@ -15,6 +15,9 @@ import { MAX_PIP, MAX_PLAYERS, MIN_PLAYERS, ROUNDS, fullSet, handPips } from "..
 // otherwise. Three: with fewer, rounds drag and more of them end blocked
 // (docs/releases/1.0.0.md).
 export const DEFAULT_OPPONENTS = 3;
+
+/** What a domino can show. The first is the default. */
+export const TILE_FACES = ["pips", "numbers"];
 
 // Games finished and games won. What else is worth keeping (lowest score,
 // rounds won) depends on the rules 1.0.0 settles on.
@@ -41,6 +44,9 @@ export const validSaved = saved => {
     // The theme's Mode: "system" (shown as Automatic) follows the device.
     appearance: ["system", "light", "dark"].includes(s.appearance) ? s.appearance : "system",
     haptics: typeof s.haptics === "boolean" ? s.haptics : true,
+    // What a domino shows: pips, or numbers for anyone who finds twelve
+    // small dots hard to read.
+    tileFace: TILE_FACES.includes(s.tileFace) ? s.tileFace : "pips",
     // The number of opponents last played against: a new game offers it.
     opponents:
       Number.isInteger(s.opponents) &&

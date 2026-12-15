@@ -20,10 +20,10 @@ export { OPPONENT_DELAY_MS, useOpponentTurns } from "./useOpponentTurns";
 // Every field here must also be checked in validSaved or validSavedGame
 // (saved.js), or it silently resets every launch.
 const SaveState = () => {
-  const { appearance, haptics } = SettingsStore.useStore().state;
+  const { appearance, haptics, tileFace } = SettingsStore.useStore().state;
   const { stats } = StatsStore.useStore().state;
   const { opponents, game } = GameStore.useStore().state;
-  const slice = { appearance, haptics, opponents, stats };
+  const slice = { appearance, haptics, tileFace, opponents, stats };
   const json = JSON.stringify(slice);
   // What the stores started from is what was loaded: nothing to write yet.
   const lastSaved = useRef(json);

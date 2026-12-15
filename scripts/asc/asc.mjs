@@ -20,10 +20,9 @@ for (const [k, v] of Object.entries({ ASC_ISSUER_ID, ASC_KEY_ID, ASC_KEY_PATH })
   if (!v) throw new Error(`${k} is not set`);
 }
 export const VENDOR = ASC_VENDOR_NUMBER;
-// ACTION REQUIRED: the app's Apple ID (App Store Connect → App Information),
-// once the App Store Connect app has been created. summary.mjs and ranks.mjs
-// keep their own copies, since they run without the API key; set all three.
-export const APP_ID = '';
+// The app's Apple ID (App Store Connect → App Information). summary.mjs and
+// ranks.mjs keep their own copies, since they run without the API key.
+export const APP_ID = '6847671293';
 export function requireAppId() {
   if (!APP_ID) {
     console.error('APP_ID is not set yet — see the note above it in scripts/asc/asc.mjs.');

@@ -39,12 +39,11 @@ would have edited in Xcode belongs in `app.config.js` instead.
 
 ## One-time setup
 
-None of it is done. Each placeholder in the code is marked with an "ACTION
-REQUIRED" block, and the 1.0.0 checklist tracks them.
+Steps 1 and 3 are done (2026-12-15). Each placeholder left in the code is
+marked with an "ACTION REQUIRED" block, and the 1.0.0 checklist tracks them.
 
-1. **EAS project.** `eas init` creates it. It can't write into a JavaScript
-   config, so paste the ID it prints into `EAS_PROJECT_ID` in
-   `app.config.js`.
+1. **EAS project — done.** `@joshuakg/mexican-train-mobile`; its ID is
+   `EAS_PROJECT_ID` in `app.config.js`.
 2. **AdMob.**
    - Create the app for iOS, with a banner and an interstitial unit.
      Android's come with the Android launch.
@@ -54,10 +53,10 @@ REQUIRED" block, and the 1.0.0 checklist tracks them.
    - The **ad unit** IDs (`/`) go in `src/ads.js`. A missing unit falls back
      to Google's test unit: it shows ads labelled "Test mode" and earns
      nothing.
-3. **App Store Connect.** Create the app with bundle ID
-   `com.jkg.mexicantrain` (check it is free) and the name from
-   `docs/store-listing.md`. Its Apple ID goes in `eas.json` (`ascAppId`)
-   and in `APP_ID` in `scripts/asc/asc.mjs`, `summary.mjs` and `ranks.mjs`.
+3. **App Store Connect — done.** "Mexican Train Offline Dominoes", bundle
+   ID `com.jkg.mexicantrain`, Apple ID `6847671293`: in `eas.json`
+   (`ascAppId`) and `APP_ID` in `scripts/asc/asc.mjs`, `summary.mjs` and
+   `ranks.mjs`.
    - `appleTeamId` in `eas.json` is tic-tac-toe's team, `6XD32CG7EK`.
    - The first `eas build` creates the distribution certificate and
      provisioning profile. Let EAS manage them.

@@ -29,9 +29,75 @@ const en = {
   record: "Won {won} of {played}",
   notPlayed: "Not played yet",
 
-  // The game screen, until the game is built.
-  tableComing: "The table isn't set yet.",
+  // The players. The computer's names are just names.
+  you: "You",
+  opponent1: "Maya",
+  opponent2: "Leo",
+  opponent3: "Ruth",
+
+  // The table: the header, then a train's row.
+  roundOf: "Round {round} of {rounds}",
+  newGameConfirmTitle: "Start a new game?",
+  newGameConfirmBody: "This game will be lost.",
+  mexican: "Mexican",
+  anyoneCanPlay: "Anyone can play",
+  tilesAndTotal: "{tiles} tiles · {total}",
+  tileAndTotal: "1 tile · {total}",
+  // A train anyone may play on, because its owner passed.
+  open: "Open",
+  // An empty train: the number its first tile has to match.
+  startsOn: "Starts on {n}",
+  // The dashed space at a train's end, and what a screen reader calls it.
+  playHere: "Play",
+  playOnYours: "Play on your train",
+  playOnMexican: "Play on the Mexican train",
+  playOnOf: "Play on {name}'s train",
+  // A train's row, for a screen reader.
+  trainYours: "Your train",
+  trainMexican: "The Mexican train",
+  trainOf: "{name}'s train",
+
+  // A domino, for a screen reader: in the hand, the higher number first.
+  tileLabel: "{a} and {b}",
+  tilePlayable: "{a} and {b}, can be played",
+  tileSelected: "{a} and {b}, selected",
+
+  // The line that says what to do.
+  yourTurn: "Your turn: tap a raised tile",
+  pickTrain: "Tap a train to play the {a} | {b}",
+  playing: "{name} is playing…",
+  coverYours: "Cover the double {n} on your train",
+  coverMexican: "Cover the double {n} on the Mexican train",
+  coverOf: "Cover the double {n} on {name}'s train",
+  nothingFits: "Nothing fits",
+  stillNothing: "Still nothing fits",
+  drawTile: "Draw a tile",
+  pass: "Pass",
+
+  // The hand.
+  handLabel: "Your hand · {tiles} tiles · {points} points",
+  handLabelOne: "Your hand · 1 tile · {points} points",
+  leftToDraw: "{count} left to draw",
+
+  // A round's end, and the game's.
+  youWentOut: "You went out",
+  wentOut: "{name} went out",
+  roundBlocked: "Nobody can move",
+  roundSub: "Round {round} of {rounds} · lowest total wins",
+  finalSub: "Final scores · lowest total wins",
+  player: "Player",
+  thisRound: "This round",
+  total: "Total",
+  dealRound: "Deal round {round}",
+  youWon: "You won",
+  nameWon: "{name} won",
+  tied: "A tie",
   done: "Done",
+
+  // What a domino shows.
+  tiles: "Tiles",
+  pips: "Pips",
+  numbers: "Numbers",
 
   // The theme's Mode.
   mode: "Mode",

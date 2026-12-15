@@ -8,9 +8,11 @@
 // styled-components' ThemeProvider — nothing else may hard-code one.
 // app.config.js repeats both backgrounds for the splash screen.
 //
-// The game's own look — the dominoes, the trains, the table — isn't designed
-// yet; its tokens get added here when it is, and src/tests/theme.test.js
-// should gain a contrast check for each.
+// `table` is the game's own look (the December 2026 table design): the train
+// rows, the dominoes and the one accent, which marks whose turn it is and a
+// double waiting to be covered. The tiles are ivory in both themes, so one
+// set of pip colours serves both; src/tests/theme.test.js checks each reads
+// on a tile's face, and that a tile stands out from what it lies on.
 //
 // `raised` is how cards and buttons stand up: a face on a hard drop edge, with
 // an optional top highlight. `hero` is the start screen's play panel, and
@@ -35,6 +37,24 @@ const inter = {
   bold: "Inter_700Bold",
   extrabold: "Inter_800ExtraBold"
 };
+
+// One colour per number, blank to twelve. Colour is a second cue only: the
+// pips or the numeral carry the value.
+const pips = [
+  "#2A2620",
+  "#1D66A7",
+  "#2A712E",
+  "#BC2626",
+  "#7A4E2D",
+  "#0A6E7A",
+  "#925600",
+  "#AD1457",
+  "#5E35B1",
+  "#455A64",
+  "#AF3B0A",
+  "#00695C",
+  "#2A2620"
+];
 
 export const paper = {
   name: "paper",
@@ -70,7 +90,15 @@ export const paper = {
     readout: { background: "#3D3830", color: "#FBF9F4", outline: null }
   },
   chip: { background: "#E7E0D1", color: "#2A2620", outline: null },
-  tray: { background: "#F3EFE6", outline: null }
+  tray: { background: "#F3EFE6", outline: null },
+  table: {
+    lane: "#EAE4D6",
+    accent: "#B4410E",
+    // The face is the hand panel's own colour here, so the line round a
+    // tile is what shows it: 3:1 against the lane and the card.
+    tile: { face: "#FBF9F4", line: "#857B67", divider: "rgba(42, 38, 32, 0.3)" },
+    pips
+  }
 };
 
 export const night = {
@@ -102,7 +130,13 @@ export const night = {
     readout: { background: "#CDD1D7", color: "#14181F", outline: null }
   },
   chip: { background: "#2C3440", color: "#E6E8EB", outline: null },
-  tray: { background: "#14181F", outline: null }
+  tray: { background: "#14181F", outline: null },
+  table: {
+    lane: "#1F252E",
+    accent: "#F2A65A",
+    tile: { face: "#ECE8DE", line: "#05070A", divider: "rgba(42, 38, 32, 0.3)" },
+    pips
+  }
 };
 
 export const THEMES = { light: paper, dark: night };

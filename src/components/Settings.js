@@ -119,9 +119,10 @@ const DoneText = styled.Text`
 
 const Settings = ({ onClose }) => {
   const {
-    state: { appearance, haptics },
+    state: { appearance, haptics, tileFace },
     setAppearance,
-    setHaptics
+    setHaptics,
+    setTileFace
   } = SettingsStore.useStore();
   const { resetStats } = StatsStore.useStore();
 
@@ -181,6 +182,22 @@ const Settings = ({ onClose }) => {
                 label={label}
                 selected={appearance === value}
                 onPress={() => setAppearance(value)}
+              />
+            ))}
+          </Row>
+
+          <SectionLabel>{t("tiles")}</SectionLabel>
+          <Row>
+            {[
+              ["pips", t("pips")],
+              ["numbers", t("numbers")]
+            ].map(([value, label]) => (
+              <Pill
+                key={value}
+                small
+                label={label}
+                selected={tileFace === value}
+                onPress={() => setTileFace(value)}
               />
             ))}
           </Row>

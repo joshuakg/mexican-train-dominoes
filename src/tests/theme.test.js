@@ -13,8 +13,6 @@ const contrast = (a, b) => {
 
 const THEMES = { paper, night };
 
-// When the dominoes get their tokens, add a check here that the pips read
-// on a tile's face in both themes.
 describe("themes", () => {
   test.each(Object.keys(THEMES))("%s: text and secondary text read on the background", name => {
     const theme = THEMES[name];
@@ -49,6 +47,25 @@ describe("themes", () => {
     expect(contrast(hero.subtitle, hero.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(hero.readout.color, hero.readout.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(chip.color, chip.background)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // The table: every number's colour on a tile's face, the text on a
+  // train's row, and a tile against what it lies on — by its face, or else
+  // by the line round it.
+  test.each(Object.keys(THEMES))("%s: the dominoes and the train rows read", name => {
+    const t = THEMES[name];
+    const { lane, accent, tile, pips } = t.table;
+    expect(pips).toHaveLength(13);
+    pips.forEach((pip, n) => {
+      expect([n, contrast(pip, tile.face) >= 4.5]).toEqual([n, true]);
+    });
+    expect(contrast(t.ink, lane)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t.inkSoft, lane)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(accent, lane)).toBeGreaterThanOrEqual(3);
+    for (const surface of [lane, t.card]) {
+      const seen = Math.max(contrast(tile.face, surface), contrast(tile.line, surface));
+      expect([surface, seen >= 3]).toEqual([surface, true]);
+    }
   });
 
   test("the dark theme is marked dark, for the status bar", () => {

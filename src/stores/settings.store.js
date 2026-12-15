@@ -9,8 +9,8 @@ import { useLiveState } from "./useLiveState";
 // theme.
 const useSettingsStore = ({ saved }) => {
   const [state, , set] = useLiveState(() => {
-    const { appearance, haptics } = validSaved(saved);
-    return { appearance, haptics };
+    const { appearance, haptics, tileFace } = validSaved(saved);
+    return { appearance, haptics, tileFace };
   });
 
   // haptics.js can't read a store (the game store imports it), so the
@@ -22,6 +22,8 @@ const useSettingsStore = ({ saved }) => {
     () => ({
       /** The Mode: "system" (shown as Automatic), "light" or "dark". */
       setAppearance: appearance => set({ appearance }),
+      /** What a domino shows: "pips" or "numbers". */
+      setTileFace: tileFace => set({ tileFace }),
       setHaptics: haptics => {
         setHapticsEnabled(Boolean(haptics));
         set({ haptics: Boolean(haptics) });

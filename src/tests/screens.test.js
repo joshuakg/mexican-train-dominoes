@@ -2,7 +2,8 @@ import React from "react";
 import { Alert } from "react-native";
 import TestRenderer, { act } from "react-test-renderer";
 import { ThemeProvider } from "styled-components/native";
-import { SettingsStore, StatsStore, withStores } from "../stores";
+import { newGame, seededRandom } from "../mexicanTrain";
+import { GameStore, OPPONENT_DELAY_MS, SettingsStore, StatsStore, YOU, withStores } from "../stores";
 import { night, paper } from "../theme";
 import GameScreen from "../components/GameScreen";
 import StartScreen from "../components/StartScreen";
@@ -40,7 +41,7 @@ afterEach(() => {
 // Mounts a screen inside the stores, as App.js does. `saved` is what storage
 // would have held. Each store object (SettingsStore, …) reads as the store
 // mounted last, so the tests look at state through them.
-const mount = (Screen, props, theme = paper, saved) => {
+const mount = (Screen, props, theme = paper, saved, savedGame) => {
   const Root = withStores(() => (
     <ThemeProvider theme={theme}>
       <Screen {...props} />
@@ -48,7 +49,7 @@ const mount = (Screen, props, theme = paper, saved) => {
   ));
   let tree;
   act(() => {
-    tree = TestRenderer.create(<Root saved={saved} />);
+    tree = TestRenderer.create(<Root saved={saved} savedGame={savedGame} />);
   });
   mounted.push(tree);
   return tree;
@@ -88,6 +89,88 @@ describe.each([
   });
 });
 
+describe("the table", () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const buttons = (tree, pattern) =>
+    tree.root.findAll(
+      n => pattern.test(n.props.accessibilityLabel || "") && typeof n.props.onPress === "function"
+    );
+
+  // Plays the round on the table through the screen: the person's turns by
+  // tapping a raised tile and then a train, or Draw and Pass; the computer's
+  // by letting its timer run.
+  const playRound = tree => {
+    for (let i = 0; i < 3000 && GameStore.state.game.status === "playing"; i++) {
+      if (GameStore.state.game.turn !== YOU) {
+        act(() => jest.advanceTimersByTime(OPPONENT_DELAY_MS));
+        continue;
+      }
+      const [tile] = buttons(tree, /, can be played$/);
+      if (tile) {
+        act(() => tile.props.onPress());
+        act(() => buttons(tree, /^Play on /)[0].props.onPress());
+      } else if (button(tree, "Draw a tile")) {
+        press(tree, "Draw a tile");
+      } else {
+        press(tree, "Pass");
+      }
+    }
+  };
+
+  test("opening it with no game deals one", () => {
+    const tree = mount(GameScreen, { navigation: navigation() });
+    expect(GameStore.state.game.status).toBe("playing");
+    expect(texts(tree)).toContain("Round 1 of 13");
+    expect(texts(tree)).toContain("Mexican");
+  });
+
+  test.each([
+    ["paper", paper, "pips"],
+    ["night", night, "numbers"]
+  ])("a round plays through by taps, in %s with %s", (name, theme, tileFace) => {
+    const savedGame = { game: newGame(4, seededRandom(7)) };
+    const tree = mount(GameScreen, { navigation: navigation() }, theme, { tileFace }, savedGame);
+    playRound(tree);
+    const { game } = GameStore.state;
+    expect(game.status).toBe("roundOver");
+    expect(texts(tree)).toContain("This round");
+    press(tree, "Deal round 2");
+    expect(GameStore.state.game.round).toBe(1);
+    expect(GameStore.state.game.status).toBe("playing");
+    expect(button(tree, "Deal round 2")).toBeUndefined();
+  });
+
+  test("a tile is picked up, then put down, without moving", () => {
+    const game = newGame(4, seededRandom(7));
+    const tree = mount(GameScreen, { navigation: navigation() }, paper, undefined, { game });
+    for (let i = 0; i < 200 && GameStore.state.game.turn !== YOU; i++) {
+      act(() => jest.advanceTimersByTime(OPPONENT_DELAY_MS));
+    }
+    const before = GameStore.state.game;
+    const [tile] = buttons(tree, /, can be played$/);
+    expect(buttons(tree, /^Play on /)).toHaveLength(0);
+    act(() => tile.props.onPress());
+    expect(buttons(tree, /^Play on /).length).toBeGreaterThan(0);
+    act(() => buttons(tree, /, selected$/)[0].props.onPress());
+    expect(buttons(tree, /^Play on /)).toHaveLength(0);
+    expect(GameStore.state.game).toBe(before);
+  });
+
+  test("a new game is dealt only once confirmed", () => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    const tree = mount(GameScreen, { navigation: navigation() });
+    const before = GameStore.state.game;
+    press(tree, "New game");
+    expect(GameStore.state.game).toBe(before);
+    const [, , choices] = alert.mock.calls[0];
+    act(() => choices.find(b => b.style === "destructive").onPress());
+    expect(GameStore.state.game).not.toBe(before);
+    alert.mockRestore();
+  });
+});
+
 test("the start screen shows a saved record", () => {
   const tree = mount(StartScreen, { navigation: navigation() }, paper, {
     stats: { played: 5, won: 2 }
@@ -106,13 +189,14 @@ test("the gear opens the settings sheet, and Done closes it", async () => {
 });
 
 describe("the settings sheet", () => {
-  test("changes the mode and vibration", async () => {
+  test("changes the mode, the tiles and vibration", async () => {
     const tree = mount(Settings, { onClose: () => {} });
     await settled();
-    expect(SettingsStore.state).toEqual({ appearance: "system", haptics: true });
+    expect(SettingsStore.state).toEqual({ appearance: "system", haptics: true, tileFace: "pips" });
     press(tree, "Dark");
+    press(tree, "Numbers");
     press(tree, "Off");
-    expect(SettingsStore.state).toEqual({ appearance: "dark", haptics: false });
+    expect(SettingsStore.state).toEqual({ appearance: "dark", haptics: false, tileFace: "numbers" });
   });
 
   test("resets the statistics only once confirmed", async () => {

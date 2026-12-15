@@ -68,7 +68,8 @@ several times what a tic-tac-toe install does in its first month?
   ad rules.
 - **App Store Connect is filled in by script**, not by hand:
   `npm run release:asc -- 1.0.0` shows what would change, and `--apply`
-  makes the changes. It stops at once until `APP_ID` is set.
+  makes the changes. It stops while the listing lacks something it needs
+  (the URLs, What's New, the screenshots).
   - **What it sets:** creates the version if need be, then name, subtitle,
     keywords, description, promotional text, the three URLs, categories,
     What's New (not on a first version) and App Review notes; uploads the
@@ -87,13 +88,17 @@ several times what a tic-tac-toe install does in its first month?
   `npm run build:submit` builds iOS and auto-submits it. Never run a build,
   submit, OTA update, `eas init`, or anything else that reaches EAS, the
   stores or users unless asked.
+- **Set up** (2026-12-15):
+  - the EAS project, `@joshuakg/mexican-train-mobile`
+  - the App Store Connect app, "Mexican Train Offline Dominoes", Apple ID
+    `6847671293` (`eas.json`, and `APP_ID` in three files under
+    `scripts/asc/`)
+  - GitHub: `joshuakg/mexican-train-dominoes`
 - **Not set up yet** (README, "One-time setup"), each marked ACTION REQUIRED
   where its value goes:
-  - the EAS project (`EAS_PROJECT_ID` in `app.config.js`)
   - the iOS AdMob app (`eas.json`) and its ad units (`src/ads.js`)
-  - the App Store Connect app (`eas.json`, and `APP_ID` in three files under
-    `scripts/asc/`)
   - the privacy policy page (`PRIVACY_POLICY_URL` in `Settings.js`)
+  - the Analytics Reports request, which needs an Admin key once
 
   A production build of a platform refuses to start without its real AdMob
   app ID.
@@ -109,7 +114,7 @@ this app doesn't have yet.
 
 - `npm run metrics:pull` — daily sales (first downloads, redownloads, updates,
   by country, device and version) into `metrics/`. Sales rows cover every app
-  in the vendor account; this app's rows need `APP_ID` in
+  in the vendor account; this app's rows are picked out by `APP_ID` in
   `scripts/asc/asc.mjs` (and the copies in `summary.mjs` and `ranks.mjs`).
   **Apple keeps daily reports for 365 days only** — run it every few months.
 - `npm run metrics:summary [weeks]`, `npm run metrics:ranks`,
@@ -156,8 +161,19 @@ this app doesn't have yet.
   - **Text sets `font-family: ${p => p.theme.fonts.<weight>}`, never a
     font-weight.** The fonts are custom, and Android ignores `fontWeight`
     for those.
-  - The dominoes and the table have no tokens yet. When they do, add a
-    contrast check for the pips to `theme.test.js`.
+  - `theme.table` is the game's look: the train rows, the tiles, the pip
+    colours and the one accent. Tiles are ivory in both themes. Every pip
+    colour must pass 4.5:1 on a tile's face, and a tile must stand out 3:1
+    from what it lies on, by its face or its line; `theme.test.js` checks.
+- **The table is `GameScreen.js`**, built from `TrainRow`, `Hand`, `Domino`
+  and `RoundSummary`.
+  - **A move is two taps**: a tile in the hand, then the dashed space on a
+    train. Two taps even when one train fits: there is no undo.
+  - **Never dim a tile.** Unplayable tiles still have to be read; playable
+    ones are raised instead.
+  - Dominoes are plain memoised views styled inline, not styled-components:
+    a table shows forty or more.
+  - What a tile shows (pips or numbers) is the settings store's `tileFace`.
 - `ios/` and `android/` are generated and gitignored. Change `app.config.js`
   or `plugins/`, then `npx expo prebuild --clean`; never hand-edit them.
 - **State is three osmosis stores** (`src/stores/`): settings, statistics
@@ -210,7 +226,8 @@ this app doesn't have yet.
   games played by the computer for two, three and four players), the game
   store mounted as the app mounts it, save validation and statistics, the ad timing, the rating prompt, the string
   tables, the themes' contrast, and a smoke test that mounts both screens
-  and the settings sheet (`screens.test.js`, react-test-renderer).
+  and the settings sheet and plays a round through the table by taps
+  (`screens.test.js`, react-test-renderer).
 - `npx expo export --platform ios --output-dir <tmp dir>` catches bundling
   errors cheaply; a simulator build is the real check. It needs about 3 GB
   free — a build that fills the disk fails with "No space left on device".

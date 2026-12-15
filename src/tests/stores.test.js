@@ -16,6 +16,7 @@ describe("validSaved", () => {
     const defaults = {
       appearance: "system",
       haptics: true,
+      tileFace: "pips",
       opponents: 3,
       stats: { played: 0, won: 0 }
     };
@@ -28,6 +29,7 @@ describe("validSaved", () => {
     const saved = {
       appearance: "dark",
       haptics: false,
+      tileFace: "numbers",
       opponents: 1,
       stats: { played: 7, won: 3 }
     };
@@ -39,9 +41,14 @@ describe("validSaved", () => {
     expect(got).toEqual({
       appearance: "system",
       haptics: true,
+      tileFace: "pips",
       opponents: 3,
       stats: { played: 4, won: 1 }
     });
+  });
+
+  test.each(["dots", 3, null])("an unknown tile face (%j) reads as pips", face => {
+    expect(validSaved({ tileFace: face }).tileFace).toBe("pips");
   });
 
   test.each([0, 4, 2.5, "2", null])("an impossible number of opponents (%j) reads as three", n => {

@@ -7,7 +7,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 // Kept in step with APP_ID in asc.mjs, which can't be imported here: it
 // needs the API key, and this script only reads saved files.
-const APP_ID = ''; // a string, as the sales rows have it
+const APP_ID = '6847671293'; // a string, as the sales rows have it
 if (!APP_ID) {
   console.error('APP_ID is not set yet — see scripts/asc/asc.mjs.');
   process.exit(1);
