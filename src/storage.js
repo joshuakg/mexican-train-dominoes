@@ -21,6 +21,7 @@ if (process.env.EXPO_PUBLIC_HIDE_ADS === "1") {
 
 const SETTINGS_KEY = "mt:settings:v1";
 const REVIEW_KEY = "mt:review:v1";
+const GAME_KEY = "mt:game:v1";
 
 async function load(key) {
   if (!AsyncStorage) return null;
@@ -41,13 +42,13 @@ function save(key, value) {
   }
 }
 
-/** The player's settings and statistics — what stores/index.js saves. */
+/** The player's settings, number of opponents and statistics — what stores/index.js saves. */
 export const loadPersisted = () => load(SETTINGS_KEY);
 export const savePersisted = slice => save(SETTINGS_KEY, slice);
 
-// The game in progress gets its own key when there is one to save, as in
-// minesweeper-mobile: it changes on every move, and shouldn't rewrite the
-// settings each time.
+/** The game in progress, under its own key because it changes on every move. */
+export const loadGame = () => load(GAME_KEY);
+export const saveGame = game => save(GAME_KEY, game);
 
 /** The rating prompt's memory: {release, completedGames, requested} — see review.js. */
 export const loadReviewState = () => load(REVIEW_KEY);

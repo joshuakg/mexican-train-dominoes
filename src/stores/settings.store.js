@@ -13,7 +13,7 @@ const useSettingsStore = ({ saved }) => {
     return { appearance, haptics };
   });
 
-  // haptics.js can't read a store (the game store will import it), so the
+  // haptics.js can't read a store (the game store imports it), so the
   // preference is pushed in. Setting a boolean costs less than checking
   // whether it changed.
   setHapticsEnabled(state.haptics);

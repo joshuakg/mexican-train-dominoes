@@ -22,7 +22,7 @@ import { ThemeProvider } from "styled-components/native";
 import AppNavigator from "./src/components/AppNavigator";
 import TrackingPrompt from "./src/components/TrackingPrompt";
 import { SettingsStore, withStores } from "./src/stores";
-import { loadPersisted } from "./src/storage";
+import { loadGame, loadPersisted } from "./src/storage";
 import { themeFor } from "./src/theme";
 import { ADS_DISABLED, prepareConsent, requestTracking, startAds } from "./src/ads";
 
@@ -63,7 +63,7 @@ function ThemedShell({ children }) {
 }
 
 // Everything below the stores (src/stores). They mount only once the saved
-// settings and statistics are in, and start from them.
+// settings, statistics and game are in, and start from them.
 const Shell = withStores(({ askTracking, onTrackingContinue }) => (
   <ThemedShell>
     <AppNavigator />
@@ -73,16 +73,17 @@ const Shell = withStores(({ askTracking, onTrackingContinue }) => (
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts(FONTS);
-  // What storage holds: undefined until it has been read, null when there
-  // is nothing. The stores check every field (stores/saved.js).
+  // What storage holds, as { settings, game }: undefined until it has been
+  // read, each part null when there is nothing. The stores check every
+  // field of both (stores/saved.js).
   const [saved, setSaved] = useState(undefined);
   const hydrated = saved !== undefined;
   const [askTracking, setAskTracking] = useState(false);
 
   useEffect(() => {
-    loadPersisted()
-      .then(settings => setSaved(settings ?? null))
-      .catch(() => setSaved(null));
+    Promise.all([loadPersisted(), loadGame()])
+      .then(([settings, game]) => setSaved({ settings: settings ?? null, game: game ?? null }))
+      .catch(() => setSaved({ settings: null, game: null }));
   }, []);
 
   // A font that fails to load falls back to the system font rather than
@@ -132,7 +133,8 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <Shell
-        saved={saved}
+        saved={saved.settings}
+        savedGame={saved.game}
         askTracking={askTracking}
         onTrackingContinue={handleTrackingContinue}
       />

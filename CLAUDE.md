@@ -4,7 +4,8 @@ Mexican Train Dominoes, earning through AdMob. Set up on 2026-12-14 from
 `../minesweeper-mobile` (itself from `../tic-tac-toe-mobile`, the same
 developer's live app) and built on the same stack and conventions: Expo SDK
 57, React Native 0.86, styled-components, state in `@shipt/osmosis` stores.
-**The app shell and the rules exist; no screen plays the game yet**
+**The app shell, the rules and the game store exist; no screen plays the
+game yet**
 (`docs/releases/1.0.0.md` has what is left). Not on a store, and none of the store, AdMob or
 EAS setup has been done. **1.0.0 launches on the App Store only.** The
 README covers setup, ads and privacy, and the build and release mechanics —
@@ -159,9 +160,15 @@ this app doesn't have yet.
     contrast check for the pips to `theme.test.js`.
 - `ios/` and `android/` are generated and gitignored. Change `app.config.js`
   or `plugins/`, then `npx expo prebuild --clean`; never hand-edit them.
-- **State is osmosis stores** (`src/stores/`): settings and statistics so
-  far, wrapped round the app by `withStores`. The game store comes with the
-  game, and goes last in `withStores`, since it reads the others.
+- **State is three osmosis stores** (`src/stores/`): settings, statistics
+  and the game, wrapped round the app by `withStores`. The game store goes
+  last, since it reads the statistics store.
+  - **The person is player 0** (`YOU`); the other seats are the computer.
+    `advance` plays one computer action, and `useOpponentTurns` calls it on
+    a timer — only while the screen using it is active, so nothing is
+    played out of sight.
+  - **Ads stay out of the store.** The screen calls
+    `showInterstitialThen(dealNextRound)` between rounds.
   - **A store's functions are created once and read state through
     `useLiveState`'s `get()`**, never from the render. That keeps `onPress`
     props stable, and two calls in one event see each other's changes.
@@ -175,9 +182,11 @@ this app doesn't have yet.
   allowed value for an old one, must be added there and to `SaveState`
   (`stores/index.js`), or it silently resets every launch.
   - Once a version has shipped, keep reading the shape it wrote.
-  - **A game in progress gets its own storage key**, because it is written
-    on every move (Minesweeper's `validSavedGame` is the model). A 13-round
-    game has to survive the app closing.
+  - **Two storage keys.** Settings, opponents and statistics are one object
+    (`validSaved`). The game in play is a second (`validSavedGame`),
+    because it is written on every move; a game that doesn't hold together
+    exactly is dropped. A new field on the game object must be added there
+    too.
 - **The rules live in `src/mexicanTrain.js`**, pure functions over a plain,
   JSON-safe game object that return the same object for a move that isn't
   allowed. Its header describes the game as played and every field. The
@@ -198,8 +207,8 @@ this app doesn't have yet.
 ## Checking work
 
 - `npx jest` — the rules (each one on a table laid out by hand, then whole
-  games played by the computer for two, three and four players), save
-  validation and statistics, the ad timing, the rating prompt, the string
+  games played by the computer for two, three and four players), the game
+  store mounted as the app mounts it, save validation and statistics, the ad timing, the rating prompt, the string
   tables, the themes' contrast, and a smoke test that mounts both screens
   and the settings sheet (`screens.test.js`, react-test-renderer).
 - `npx expo export --platform ios --output-dir <tmp dir>` catches bundling

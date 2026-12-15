@@ -3,8 +3,8 @@ import { setupStore } from "@shipt/osmosis";
 import { freshStats, recordResult, validSaved } from "./saved";
 import { useLiveState } from "./useLiveState";
 
-// The player's statistics, saved (stores/index.js). The game store will
-// report each game's end here; the sums are in saved.js.
+// The player's statistics, saved (stores/index.js). The game store reports
+// each game's end here; the sums are in saved.js.
 const useStatsStore = ({ saved }) => {
   const [state, get, set] = useLiveState(() => ({ stats: validSaved(saved).stats }));
 

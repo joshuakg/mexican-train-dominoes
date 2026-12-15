@@ -128,11 +128,13 @@ src/
   ads.js                   AdMob, consent, the interstitial
   haptics.js               tap and end-of-game feedback, all best-effort
   review.js                once-per-release in-app rating request
-  storage.js               AsyncStorage wrapper: settings and stats, review state
+  storage.js               AsyncStorage wrapper: settings and stats, the game in play, review state
   theme.js                 the two themes: Paper (light) and Night (dark)
   strings.js               every UI string, and t()
   stores/                  app state, in @shipt/osmosis stores
     index.js               withStores (wraps the app), and saving on change
+    game.store.js          the game in play: the person's moves, the computer's, round and game end
+    useOpponentTurns.js    plays the computer's turns on a timer while the game screen is up
     settings.store.js      mode, vibration
     stats.store.js         games played and won
     saved.js               what is saved, validated on load; the statistics sums
@@ -151,8 +153,9 @@ src/
 scripts/                   icon, metrics, App Store Connect
 ```
 
-The rules and a first computer opponent are written and tested, but no
-screen uses them yet: the game store and the table are still to build.
+The rules, a first computer opponent and the game store are written and
+tested, but no screen uses them yet: the table is still to design and
+build.
 
 ## Releases and store listing
 
