@@ -18,8 +18,8 @@ const TEST_ANDROID_APP_ID = 'ca-app-pub-3940256099942544~3347511713';
 // real, eas.json holds REPLACE_WITH_… placeholders, and a production EAS
 // build of that platform stops here rather than shipping a binary that can
 // never earn. 1.0.0 is iOS only, so only the iOS ID is needed for it.
-// Neither exists yet: create the iOS app in AdMob first (README, "One-time
-// setup").
+// The iOS app exists (2026-12-16); the Android one waits for that launch
+// (README, "One-time setup").
 const real = id => (id && !id.startsWith('REPLACE_WITH') ? id : null);
 const IOS_APP_ID = real(process.env.ADMOB_IOS_APP_ID);
 const ANDROID_APP_ID = real(process.env.ADMOB_ANDROID_APP_ID);

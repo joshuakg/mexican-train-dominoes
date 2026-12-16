@@ -39,14 +39,13 @@ would have edited in Xcode belongs in `app.config.js` instead.
 
 ## One-time setup
 
-Steps 1 and 3 are done (2026-12-15). Each placeholder left in the code is
+Steps 1 to 3 are done for iOS (2026-12-16). Each placeholder left in the code is
 marked with an "ACTION REQUIRED" block, and the 1.0.0 checklist tracks them.
 
 1. **EAS project — done.** `@joshuakg/mexican-train-mobile`; its ID is
    `EAS_PROJECT_ID` in `app.config.js`.
-2. **AdMob.**
-   - Create the app for iOS, with a banner and an interstitial unit.
-     Android's come with the Android launch.
+2. **AdMob — done for iOS.** The app, a banner unit and an interstitial
+   unit exist. Android's come with the Android launch.
    - The **app** ID (`~`) goes in `eas.json` → `build.production.env`. A
      production EAS build of a platform stops until its ID replaces the
      placeholder, because a build with test IDs ships fine and never earns.

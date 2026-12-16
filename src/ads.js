@@ -24,14 +24,15 @@ import {
 // test unit: ads still render, they just earn nothing and are labelled "Test
 // mode", which is the quiet failure to watch for.
 //
-// ─── ACTION REQUIRED BEFORE A REVENUE BUILD ──────────────────────────────────
-// None exist yet. Create the iOS app in AdMob with a banner and an
-// interstitial unit and paste the unit IDs (slash) here; the app ID (tilde)
-// goes in eas.json. scripts/admob/admob.mjs finds the app's units by reading
-// these lines. Android's wait for the Android launch.
+// The iOS units were created on 2026-12-16; the app ID (tilde) is in
+// eas.json. scripts/admob/admob.mjs finds the app's units by reading these
+// lines.
+//
+// ─── ACTION REQUIRED BEFORE AN ANDROID REVENUE BUILD ─────────────────────────
+// Android's units wait for the Android launch.
 // ─────────────────────────────────────────────────────────────────────────────
-const IOS_BANNER_UNIT_ID = null;
-const IOS_INTERSTITIAL_UNIT_ID = null;
+const IOS_BANNER_UNIT_ID = 'ca-app-pub-8371010681825945/4062693922';
+const IOS_INTERSTITIAL_UNIT_ID = 'ca-app-pub-8371010681825945/7850041487';
 const ANDROID_BANNER_UNIT_ID = null;
 const ANDROID_INTERSTITIAL_UNIT_ID = null;
 

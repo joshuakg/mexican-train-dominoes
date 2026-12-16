@@ -93,10 +93,11 @@ several times what a tic-tac-toe install does in its first month?
   - the App Store Connect app, "Mexican Train Offline Dominoes", Apple ID
     `6847671293` (`eas.json`, and `APP_ID` in three files under
     `scripts/asc/`)
+  - the iOS AdMob app (`eas.json`) and its banner and interstitial units
+    (`src/ads.js`), 2026-12-16
   - GitHub: `joshuakg/mexican-train-dominoes`
 - **Not set up yet** (README, "One-time setup"), each marked ACTION REQUIRED
   where its value goes:
-  - the iOS AdMob app (`eas.json`) and its ad units (`src/ads.js`)
   - the privacy policy page (`PRIVACY_POLICY_URL` in `Settings.js`)
   - the Analytics Reports request, which needs an Admin key once
 
