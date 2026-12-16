@@ -55,6 +55,8 @@ if (!IOS_APP_ID) {
 // on Paper's.
 const PAPER = '#F3EFE6';
 const NIGHT = '#14181F';
+// The icon's terracotta (scripts/icon.py), behind Android's adaptive icon.
+const ICON_BACKGROUND = '#BE4E24';
 
 // The EAS project, @joshuakg/mexican-train-mobile (created 2026-12-15 with
 // `eas init`). It ties builds, submissions and OTA updates to this app:
@@ -151,7 +153,7 @@ export default {
       package: 'com.jkg.mexicantrain',
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
-        backgroundColor: PAPER,
+        backgroundColor: ICON_BACKGROUND,
       },
       // No edgeToEdgeEnabled: Android 16 makes edge-to-edge mandatory, so the
       // option is gone and setting it only produces a prebuild warning.
