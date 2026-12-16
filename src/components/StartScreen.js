@@ -1,17 +1,22 @@
 import React, { useState } from "react";
-import { ScrollView } from "react-native";
+import { Alert, ScrollView } from "react-native";
 import styled, { useTheme } from "styled-components/native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { StatsStore } from "../stores";
+import { ROUNDS } from "../mexicanTrain";
+import { GameStore, StatsStore } from "../stores";
 import { t } from "../strings";
+import Pill from "./Pill";
 import Settings from "./Settings";
 import { Raised } from "./Surfaces";
 import { ForwardIcon, GearIcon } from "./Icons";
 
-// The start screen: the title and the settings button, then the play panel
-// with the player's record. The layout is minesweeper-mobile's, cut down to
-// what exists; what else belongs here (number of opponents, a game to pick
-// back up) comes with the game.
+// The start screen: the title and the settings button, the play panel with
+// the player's record, and how many computer players to play against.
+//
+// - With a game in progress the panel reads Continue and goes back to it;
+//   "New game" below it deals a fresh one, after asking.
+// - The number of opponents is for the next new game: it never changes the
+//   one in progress.
 //
 // The banner sits below both screens — see AppNavigator.
 
@@ -75,14 +80,77 @@ const HeroSubtitle = styled.Text`
   color: ${p => p.theme.hero.subtitle};
 `;
 
+const Section = styled.View`
+  gap: 10px;
+`;
+
+const SectionLabel = styled.Text`
+  font-size: 13px;
+  font-family: ${p => p.theme.fonts.semibold};
+  color: ${p => p.theme.inkSoft};
+`;
+
+const Row = styled.View`
+  flex-direction: row;
+  gap: 8px;
+`;
+
+const Quiet = styled.TouchableOpacity`
+  height: 48px;
+  border-radius: 12px;
+  background-color: ${p => p.theme.inkFaint};
+  justify-content: center;
+  align-items: center;
+`;
+
+const QuietText = styled.Text`
+  font-size: 16px;
+  font-family: ${p => p.theme.fonts.semibold};
+  color: ${p => p.theme.ink};
+`;
+
+const COUNTS = [1, 2, 3];
+
 const StartScreen = ({ navigation }) => {
   const theme = useTheme();
   const { stats } = StatsStore.useStore().state;
+  const {
+    state: { opponents, game },
+    setOpponents,
+    startGame
+  } = GameStore.useStore();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const record = stats.played
     ? t("record", { won: stats.won, played: stats.played })
     : t("notPlayed");
+
+  // A game to go back to: one still being played, or between rounds.
+  const inProgress = Boolean(game) && game.status !== "gameOver";
+  const heroTitle = inProgress ? t("resume") : t("play");
+  const heroSubtitle = inProgress
+    ? t("resumeRound", { round: game.round + 1, rounds: ROUNDS })
+    : record;
+
+  const play = () => {
+    // A finished game left on the table is cleared away first.
+    if (!inProgress) startGame();
+    navigation.navigate("Game");
+  };
+
+  const confirmNewGame = () => {
+    Alert.alert(t("newGameConfirmTitle"), t("newGameConfirmBody"), [
+      { text: t("cancel"), style: "cancel" },
+      {
+        text: t("newGame"),
+        style: "destructive",
+        onPress: () => {
+          startGame();
+          navigation.navigate("Game");
+        }
+      }
+    ]);
+  };
 
   return (
     <Screen edges={["top", "left", "right"]}>
@@ -105,17 +173,45 @@ const StartScreen = ({ navigation }) => {
           </Header>
 
           <Hero
-            onPress={() => navigation.navigate("Game")}
+            onPress={play}
             activeOpacity={0.8}
             accessibilityRole="button"
-            accessibilityLabel={`${t("play")}. ${record}`}
+            accessibilityLabel={`${heroTitle}. ${heroSubtitle}`}
           >
             <Stack>
-              <HeroTitle>{t("play")}</HeroTitle>
-              <HeroSubtitle>{record}</HeroSubtitle>
+              <HeroTitle>{heroTitle}</HeroTitle>
+              <HeroSubtitle>{heroSubtitle}</HeroSubtitle>
             </Stack>
             <ForwardIcon color={theme.hero.title} />
           </Hero>
+
+          <Section>
+            <SectionLabel>{t("opponents")}</SectionLabel>
+            <Row>
+              {COUNTS.map(count => (
+                <Pill
+                  key={count}
+                  label={String(count)}
+                  accessibilityLabel={
+                    count === 1 ? t("opponentsOne") : t("opponentsMany", { count })
+                  }
+                  selected={opponents === count}
+                  onPress={() => setOpponents(count)}
+                />
+              ))}
+            </Row>
+          </Section>
+
+          {inProgress && (
+            <Quiet
+              onPress={confirmNewGame}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={t("newGame")}
+            >
+              <QuietText>{t("newGame")}</QuietText>
+            </Quiet>
+          )}
         </Content>
       </ScrollView>
       {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} />}

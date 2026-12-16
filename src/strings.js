@@ -28,6 +28,13 @@ const en = {
   play: "Play",
   record: "Won {won} of {played}",
   notPlayed: "Not played yet",
+  // A game in progress, to pick back up.
+  resume: "Continue",
+  resumeRound: "Round {round} of {rounds}",
+  // How many computer players the next new game has.
+  opponents: "Opponents",
+  opponentsOne: "1 opponent",
+  opponentsMany: "{count} opponents",
 
   // The players. The computer's names are just names.
   you: "You",

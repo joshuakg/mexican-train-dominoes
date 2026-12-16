@@ -171,6 +171,50 @@ describe("the table", () => {
   });
 });
 
+describe("the start screen's opponents", () => {
+  test("the number chosen is what the next game is dealt for", () => {
+    const nav = navigation();
+    const tree = mount(StartScreen, { navigation: nav });
+    expect(GameStore.state.opponents).toBe(3);
+    press(tree, "1 opponent");
+    expect(GameStore.state).toEqual({ opponents: 1, game: null });
+    press(tree, "Play. Not played yet");
+    expect(GameStore.state.game.players).toBe(2);
+    expect(nav.navigate).toHaveBeenCalledWith("Game");
+  });
+
+  test("a game in progress is continued, whatever number is chosen", () => {
+    const nav = navigation();
+    const game = newGame(4, seededRandom(7));
+    const tree = mount(StartScreen, { navigation: nav }, paper, undefined, { game });
+    press(tree, "2 opponents");
+    press(tree, "Continue. Round 1 of 13");
+    expect(GameStore.state.game).toEqual(game);
+    expect(nav.navigate).toHaveBeenCalledWith("Game");
+  });
+
+  test("New game replaces a game in progress only once confirmed", () => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    const nav = navigation();
+    const game = newGame(4, seededRandom(7));
+    const tree = mount(StartScreen, { navigation: nav }, paper, undefined, { game });
+    press(tree, "2 opponents");
+    press(tree, "New game");
+    expect(GameStore.state.game.players).toBe(4);
+    expect(nav.navigate).not.toHaveBeenCalled();
+    const [, , choices] = alert.mock.calls[0];
+    act(() => choices.find(b => b.style === "destructive").onPress());
+    expect(GameStore.state.game.players).toBe(3);
+    expect(nav.navigate).toHaveBeenCalledWith("Game");
+    alert.mockRestore();
+  });
+
+  test("there is no New game button without a game in progress", () => {
+    const tree = mount(StartScreen, { navigation: navigation() });
+    expect(button(tree, "New game")).toBeUndefined();
+  });
+});
+
 test("the start screen shows a saved record", () => {
   const tree = mount(StartScreen, { navigation: navigation() }, paper, {
     stats: { played: 5, won: 2 }

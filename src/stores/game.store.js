@@ -72,6 +72,10 @@ const useGameStore = ({ saved, savedGame }) => {
     };
 
     return {
+      /** How many computer players the next new game has (1 to 3). */
+      setOpponents: opponents => {
+        if (validSaved({ opponents }).opponents === opponents) set({ opponents });
+      },
       /** A new game against `opponents` computer players (1 to 3). */
       startGame: (opponents = get().opponents) => {
         const game = newGame(opponents + 1, random);
