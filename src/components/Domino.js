@@ -2,15 +2,16 @@ import React, { memo } from "react";
 import { Text, View } from "react-native";
 import { useTheme } from "styled-components/native";
 
-// One domino: two square halves, each showing its number as pips or as a
-// numeral (the Tiles setting). Plain views styled inline and memoised, not
+// One domino: two square halves, each showing its number as pips, as pips
+// in a colour for each number, or as a numeral (the Tiles setting: "pips",
+// "colours", "numbers"). Plain views styled inline and memoised, not
 // styled-components: a table shows forty or more of them, and most don't
 // change on a move.
 //
 // `tile` is drawn in the order given — left to right, or top to bottom when
 // `upright` — so a train passes its tiles as laid and the hand passes the
-// higher number first. `half` is the side of one half in points; the tile is
-// that plus its line all round.
+// higher number first. `half` is the side of one half in points, and the
+// tile is exactly two of them: its line is drawn inside.
 
 // Where the pips sit in a half, as percentages: the usual patterns to nine,
 // then three columns of four for ten to twelve.
@@ -36,12 +37,11 @@ const SPOTS = [
   ROWS4.flatMap(y => [[L, y], [C, y], [R, y]])
 ];
 
-/** The line round a tile, and the thicker one under it. */
-export const TILE_LINE = 1.5;
-export const TILE_EDGE = 3.5;
+/** How wide an upright tile is for a given half: the line is drawn inside. */
+export const uprightWidth = half => half;
 
-/** How wide an upright tile is, line included, for a given half. */
-export const uprightWidth = half => half + TILE_LINE * 2;
+/** A tile's corner radius: 2 for the header's small one, 5 in the hand. */
+export const tileRadius = half => (half < 20 ? 2 : half < 30 ? 4 : 5);
 
 const Half = ({ n, half, face, color, fontFamily }) => {
   if (face === "numbers") {
@@ -49,14 +49,14 @@ const Half = ({ n, half, face, color, fontFamily }) => {
       <View style={{ width: half, height: half, justifyContent: "center", alignItems: "center" }}>
         <Text
           allowFontScaling={false}
-          style={{ fontSize: half * 0.62, lineHeight: half * 0.8, fontFamily, color }}
+          style={{ fontSize: half * 0.6, lineHeight: half * 0.8, fontFamily, color }}
         >
           {n}
         </Text>
       </View>
     );
   }
-  const r = half * 0.085;
+  const r = half * 0.08;
   return (
     <View style={{ width: half, height: half }}>
       {SPOTS[n].map(([x, y]) => (
@@ -77,12 +77,15 @@ const Half = ({ n, half, face, color, fontFamily }) => {
   );
 };
 
+const FILL = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 };
+
 const Domino = ({ tile, half, upright = false, face = "pips", label }) => {
   const theme = useTheme();
   const { tile: look, pips } = theme.table;
+  const radius = tileRadius(half);
   const divider = upright
-    ? { left: 3, right: 3, top: half - 0.5, height: 1 }
-    : { top: 3, bottom: 3, left: half - 0.5, width: 1 };
+    ? { left: 0, right: 0, top: half - 0.5, height: 1 }
+    : { top: 0, bottom: 0, left: half - 0.5, width: 1 };
   return (
     <View
       accessible={Boolean(label)}
@@ -90,10 +93,8 @@ const Domino = ({ tile, half, upright = false, face = "pips", label }) => {
       style={{
         flexDirection: upright ? "column" : "row",
         backgroundColor: look.face,
-        borderRadius: 6,
-        borderWidth: TILE_LINE,
-        borderBottomWidth: TILE_EDGE,
-        borderColor: look.line
+        borderRadius: radius,
+        overflow: "hidden"
       }}
     >
       {tile.map((n, i) => (
@@ -102,14 +103,20 @@ const Domino = ({ tile, half, upright = false, face = "pips", label }) => {
           n={n}
           half={half}
           face={face}
-          color={pips[n]}
-          fontFamily={theme.fonts.bold}
+          color={face === "colours" ? pips[n] : look.pip}
+          fontFamily={theme.fonts.semibold}
         />
       ))}
       <View
         pointerEvents="none"
         style={{ position: "absolute", backgroundColor: look.divider, ...divider }}
       />
+      {look.line && (
+        <View
+          pointerEvents="none"
+          style={{ ...FILL, borderRadius: radius, borderWidth: 1, borderColor: look.line }}
+        />
+      )}
     </View>
   );
 };

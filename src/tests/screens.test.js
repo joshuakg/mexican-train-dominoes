@@ -2,14 +2,13 @@ import React from "react";
 import { Alert } from "react-native";
 import TestRenderer, { act } from "react-test-renderer";
 import { ThemeProvider } from "styled-components/native";
-import { newGame, seededRandom } from "../mexicanTrain";
+import { newGame, nextRound, seededRandom } from "../mexicanTrain";
 import { GameStore, OPPONENT_DELAY_MS, SettingsStore, StatsStore, YOU, withStores } from "../stores";
 import { night, paper } from "../theme";
 import GameScreen from "../components/GameScreen";
-import StartScreen from "../components/StartScreen";
 import Settings from "../components/Settings";
 
-// A smoke test of the two screens and the settings sheet: they mount, and
+// A smoke test of the table and its two sheets: they mount, and
 // taps reach the stores. Not a visual check — a simulator is that — but it
 // catches a broken import, a bad prop or a render that throws, which is most
 // of what goes wrong between "the tests pass" and "the app opens".
@@ -26,12 +25,6 @@ jest.mock("react-native-google-mobile-ads", () => ({
 jest.mock("react-native-safe-area-context", () =>
   require("react-native-safe-area-context/jest/mock").default
 );
-
-const navigation = () => ({
-  navigate: jest.fn(),
-  goBack: jest.fn(),
-  addListener: jest.fn(() => () => {})
-});
 
 const mounted = [];
 afterEach(() => {
@@ -68,27 +61,6 @@ const settled = () => act(async () => {});
 const texts = tree =>
   tree.root.findAll(n => typeof n.props.children === "string").map(n => n.props.children);
 
-describe.each([
-  ["paper", paper],
-  ["night", night]
-])("in %s", (name, theme) => {
-  test("the start screen opens the game", () => {
-    const nav = navigation();
-    const tree = mount(StartScreen, { navigation: nav }, theme);
-    expect(texts(tree)).toContain("Mexican Train");
-    expect(texts(tree)).toContain("Not played yet");
-    press(tree, "Play. Not played yet");
-    expect(nav.navigate).toHaveBeenCalledWith("Game");
-  });
-
-  test("the game screen mounts, and goes back", () => {
-    const nav = navigation();
-    const tree = mount(GameScreen, { navigation: nav }, theme);
-    press(tree, "Back");
-    expect(nav.goBack).toHaveBeenCalled();
-  });
-});
-
 describe("the table", () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
@@ -120,7 +92,7 @@ describe("the table", () => {
   };
 
   test("opening it with no game deals one", () => {
-    const tree = mount(GameScreen, { navigation: navigation() });
+    const tree = mount(GameScreen);
     expect(GameStore.state.game.status).toBe("playing");
     expect(texts(tree)).toContain("Round 1 of 13");
     expect(texts(tree)).toContain("Mexican");
@@ -128,14 +100,16 @@ describe("the table", () => {
 
   test.each([
     ["paper", paper, "pips"],
+    ["paper", paper, "colours"],
     ["night", night, "numbers"]
   ])("a round plays through by taps, in %s with %s", (name, theme, tileFace) => {
     const savedGame = { game: newGame(4, seededRandom(7)) };
-    const tree = mount(GameScreen, { navigation: navigation() }, theme, { tileFace }, savedGame);
+    const tree = mount(GameScreen, {}, theme, { tileFace }, savedGame);
     playRound(tree);
     const { game } = GameStore.state;
     expect(game.status).toBe("roundOver");
-    expect(texts(tree)).toContain("This round");
+    expect(texts(tree)).toContain("Lowest total wins");
+    expect(buttons(tree, /, can be played$/)).toHaveLength(0);
     press(tree, "Deal round 2");
     expect(GameStore.state.game.round).toBe(1);
     expect(GameStore.state.game.status).toBe("playing");
@@ -144,7 +118,7 @@ describe("the table", () => {
 
   test("a tile is picked up, then put down, without moving", () => {
     const game = newGame(4, seededRandom(7));
-    const tree = mount(GameScreen, { navigation: navigation() }, paper, undefined, { game });
+    const tree = mount(GameScreen, {}, paper, undefined, { game });
     for (let i = 0; i < 200 && GameStore.state.game.turn !== YOU; i++) {
       act(() => jest.advanceTimersByTime(OPPONENT_DELAY_MS));
     }
@@ -158,72 +132,72 @@ describe("the table", () => {
     expect(GameStore.state.game).toBe(before);
   });
 
-  test("a new game is dealt only once confirmed", () => {
-    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
-    const tree = mount(GameScreen, { navigation: navigation() });
-    const before = GameStore.state.game;
+  test("New game deals only on Deal, for the number of opponents chosen", () => {
+    const game = newGame(4, seededRandom(7));
+    const tree = mount(GameScreen, {}, paper, undefined, { game });
     press(tree, "New game");
-    expect(GameStore.state.game).toBe(before);
-    const [, , choices] = alert.mock.calls[0];
-    act(() => choices.find(b => b.style === "destructive").onPress());
-    expect(GameStore.state.game).not.toBe(before);
-    alert.mockRestore();
-  });
-});
-
-describe("the start screen's opponents", () => {
-  test("the number chosen is what the next game is dealt for", () => {
-    const nav = navigation();
-    const tree = mount(StartScreen, { navigation: nav });
-    expect(GameStore.state.opponents).toBe(3);
+    expect(texts(tree)).toContain("This ends the game in progress.");
     press(tree, "1 opponent");
-    expect(GameStore.state).toEqual({ opponents: 1, game: null });
-    press(tree, "Play. Not played yet");
-    expect(GameStore.state.game.players).toBe(2);
-    expect(nav.navigate).toHaveBeenCalledWith("Game");
-  });
+    expect(GameStore.state).toEqual({ opponents: 3, game });
+    press(tree, "Cancel");
+    expect(button(tree, "Deal")).toBeUndefined();
+    expect(GameStore.state).toEqual({ opponents: 3, game });
 
-  test("a game in progress is continued, whatever number is chosen", () => {
-    const nav = navigation();
-    const game = newGame(4, seededRandom(7));
-    const tree = mount(StartScreen, { navigation: nav }, paper, undefined, { game });
-    press(tree, "2 opponents");
-    press(tree, "Continue. Round 1 of 13");
-    expect(GameStore.state.game).toEqual(game);
-    expect(nav.navigate).toHaveBeenCalledWith("Game");
-  });
-
-  test("New game replaces a game in progress only once confirmed", () => {
-    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
-    const nav = navigation();
-    const game = newGame(4, seededRandom(7));
-    const tree = mount(StartScreen, { navigation: nav }, paper, undefined, { game });
-    press(tree, "2 opponents");
     press(tree, "New game");
-    expect(GameStore.state.game.players).toBe(4);
-    expect(nav.navigate).not.toHaveBeenCalled();
-    const [, , choices] = alert.mock.calls[0];
-    act(() => choices.find(b => b.style === "destructive").onPress());
+    press(tree, "2 opponents");
+    press(tree, "Deal");
+    expect(button(tree, "Deal")).toBeUndefined();
+    expect(GameStore.state.opponents).toBe(2);
     expect(GameStore.state.game.players).toBe(3);
-    expect(nav.navigate).toHaveBeenCalledWith("Game");
-    alert.mockRestore();
+    expect(GameStore.state.game.round).toBe(0);
   });
 
-  test("there is no New game button without a game in progress", () => {
-    const tree = mount(StartScreen, { navigation: navigation() });
-    expect(button(tree, "New game")).toBeUndefined();
+  test("the computer players wait while a sheet is open", async () => {
+    const game = newGame(4, seededRandom(7));
+    const tree = mount(GameScreen, {}, paper, undefined, { game });
+    // Whoever holds the engine leads; make sure it is a computer player.
+    if (GameStore.state.game.turn === YOU) return;
+    press(tree, "Settings");
+    await settled();
+    act(() => jest.advanceTimersByTime(OPPONENT_DELAY_MS * 3));
+    expect(GameStore.state.game).toEqual(game);
+    press(tree, "Done");
+    act(() => jest.advanceTimersByTime(OPPONENT_DELAY_MS));
+    expect(GameStore.state.game).not.toEqual(game);
+  });
+
+  test("a finished game offers a new one, through the sheet", () => {
+    // The thirteenth round, dealt and ready to play.
+    const random = seededRandom(7);
+    let game = newGame(2, random);
+    for (let round = 1; round < 13; round++) {
+      game = nextRound({ ...game, status: "roundOver" }, random);
+    }
+    const tree = mount(GameScreen, {}, paper, { opponents: 1 }, { game });
+    expect(texts(tree)).toContain("Round 13 of 13");
+    playRound(tree);
+    expect(GameStore.state.game.status).toBe("gameOver");
+    expect(texts(tree)).toContain("Final scores");
+    const [summary] = buttons(tree, /^New game$/).slice(-1);
+    act(() => summary.props.onPress());
+    expect(texts(tree)).not.toContain("This ends the game in progress.");
+    press(tree, "Deal");
+    expect(GameStore.state.game.status).toBe("playing");
+    expect(GameStore.state.game.round).toBe(0);
   });
 });
 
-test("the start screen shows a saved record", () => {
-  const tree = mount(StartScreen, { navigation: navigation() }, paper, {
-    stats: { played: 5, won: 2 }
-  });
-  expect(texts(tree)).toContain("Won 2 of 5");
+test("the header shows the round and its engine", () => {
+  const game = newGame(4, seededRandom(7));
+  const tree = mount(GameScreen, {}, paper, undefined, { game });
+  expect(texts(tree)).toContain("Round 1 of 13");
+  expect(
+    tree.root.findAll(n => n.props.accessibilityLabel === `Engine: double ${game.engine}`).length
+  ).toBeGreaterThan(0);
 });
 
 test("the gear opens the settings sheet, and Done closes it", async () => {
-  const tree = mount(StartScreen, { navigation: navigation() });
+  const tree = mount(GameScreen);
   expect(button(tree, "Done")).toBeUndefined();
   press(tree, "Settings");
   await settled();
@@ -238,6 +212,8 @@ describe("the settings sheet", () => {
     await settled();
     expect(SettingsStore.state).toEqual({ appearance: "system", haptics: true, tileFace: "pips" });
     press(tree, "Dark");
+    press(tree, "Colors");
+    expect(SettingsStore.state.tileFace).toBe("colours");
     press(tree, "Numbers");
     press(tree, "Off");
     expect(SettingsStore.state).toEqual({ appearance: "dark", haptics: false, tileFace: "numbers" });
@@ -255,9 +231,15 @@ describe("the settings sheet", () => {
     alert.mockRestore();
   });
 
-  test("has no privacy policy row until the page exists", async () => {
+  test("shows the games won", async () => {
+    const tree = mount(Settings, { onClose: () => {} }, paper, { stats: { played: 5, won: 2 } });
+    await settled();
+    expect(texts(tree)).toContain("Won 2 of 5 games");
+  });
+
+  test("has a privacy policy row", async () => {
     const tree = mount(Settings, { onClose: () => {} });
     await settled();
-    expect(button(tree, "Privacy policy")).toBeUndefined();
+    expect(button(tree, "Privacy policy")).toBeDefined();
   });
 });

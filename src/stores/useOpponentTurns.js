@@ -3,7 +3,10 @@ import { GameStore, YOU } from "./game.store";
 
 // How long a computer player takes over each action, so the person can
 // follow what was played.
-export const OPPONENT_DELAY_MS = 900;
+//
+// Screenshot builds (EXPO_PUBLIC_HIDE_ADS, see ads.js) hurry them along: a
+// capture run plays whole rounds, and nobody is watching.
+export const OPPONENT_DELAY_MS = process.env.EXPO_PUBLIC_HIDE_ADS === "1" ? 150 : 900;
 
 /**
  * Plays the computer players' turns while `active` — the game screen in

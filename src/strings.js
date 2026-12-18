@@ -22,19 +22,14 @@ const en = {
   appTitle: "Mexican Train",
   settings: "Settings",
   newGame: "New game",
-  back: "Back",
 
-  // The start screen.
-  play: "Play",
-  record: "Won {won} of {played}",
-  notPlayed: "Not played yet",
-  // A game in progress, to pick back up.
-  resume: "Continue",
-  resumeRound: "Round {round} of {rounds}",
-  // How many computer players the next new game has.
+  // The new-game sheet: how many computer players, then Deal.
+  newGameEnds: "This ends the game in progress.",
   opponents: "Opponents",
   opponentsOne: "1 opponent",
   opponentsMany: "{count} opponents",
+  deal: "Deal",
+  closeNewGame: "Close",
 
   // The players. The computer's names are just names.
   you: "You",
@@ -44,18 +39,17 @@ const en = {
 
   // The table: the header, then a train's row.
   roundOf: "Round {round} of {rounds}",
-  newGameConfirmTitle: "Start a new game?",
-  newGameConfirmBody: "This game will be lost.",
+  // The small tile by the round: the double every train starts from.
+  engineDouble: "Engine: double {n}",
   mexican: "Mexican",
-  anyoneCanPlay: "Anyone can play",
-  tilesAndTotal: "{tiles} tiles · {total}",
-  tileAndTotal: "1 tile · {total}",
+  // How many tiles a player holds.
+  tilesHeld: "{tiles} tiles",
+  tileHeld: "1 tile",
   // A train anyone may play on, because its owner passed.
-  open: "Open",
+  open: "open",
   // An empty train: the number its first tile has to match.
   startsOn: "Starts on {n}",
-  // The dashed space at a train's end, and what a screen reader calls it.
-  playHere: "Play",
+  // The dashed space at a train's end, for a screen reader.
   playOnYours: "Play on your train",
   playOnMexican: "Play on the Mexican train",
   playOnOf: "Play on {name}'s train",
@@ -69,32 +63,21 @@ const en = {
   tilePlayable: "{a} and {b}, can be played",
   tileSelected: "{a} and {b}, selected",
 
-  // The line that says what to do.
-  yourTurn: "Your turn: tap a raised tile",
-  pickTrain: "Tap a train to play the {a} | {b}",
+  // The line above the hand. Blank while the person has a free move.
   playing: "{name} is playing…",
-  coverYours: "Cover the double {n} on your train",
-  coverMexican: "Cover the double {n} on the Mexican train",
-  coverOf: "Cover the double {n} on {name}'s train",
+  coverDouble: "Cover the double {n} first",
+  nothingFitsLeft: "Nothing fits · {count} left",
   nothingFits: "Nothing fits",
   stillNothing: "Still nothing fits",
   drawTile: "Draw a tile",
   pass: "Pass",
 
-  // The hand.
-  handLabel: "Your hand · {tiles} tiles · {points} points",
-  handLabelOne: "Your hand · 1 tile · {points} points",
-  leftToDraw: "{count} left to draw",
-
   // A round's end, and the game's.
   youWentOut: "You went out",
   wentOut: "{name} went out",
   roundBlocked: "Nobody can move",
-  roundSub: "Round {round} of {rounds} · lowest total wins",
-  finalSub: "Final scores · lowest total wins",
-  player: "Player",
-  thisRound: "This round",
-  total: "Total",
+  lowestWins: "Lowest total wins",
+  finalScores: "Final scores",
   dealRound: "Deal round {round}",
   youWon: "You won",
   nameWon: "{name} won",
@@ -104,6 +87,7 @@ const en = {
   // What a domino shows.
   tiles: "Tiles",
   pips: "Pips",
+  colours: "Colors",
   numbers: "Numbers",
 
   // The theme's Mode.
@@ -115,6 +99,9 @@ const en = {
   vibration: "Vibration",
   on: "On",
   off: "Off",
+  // Games won, above the button that clears them.
+  record: "Won {won} of {played} games",
+  notPlayed: "No games finished yet",
   resetStats: "Reset statistics",
   resetConfirmTitle: "Reset statistics?",
   resetConfirmBody: "This clears your win counts for good.",

@@ -64,8 +64,8 @@ describe("t", () => {
   });
 
   test("fills placeholders and leaves unknown ones alone", () => {
-    expect(t("record", { won: 2, played: 3 })).toEqual("Won 2 of 3");
-    expect(t("record", { won: 2 })).toEqual("Won 2 of {played}");
+    expect(t("record", { won: 2, played: 3 })).toEqual("Won 2 of 3 games");
+    expect(t("record", { won: 2 })).toEqual("Won 2 of {played} games");
   });
 
   test("falls back to the key for a string that doesn't exist", () => {

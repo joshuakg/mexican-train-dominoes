@@ -19,7 +19,7 @@ import {
 } from "@expo-google-fonts/inter";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ThemeProvider } from "styled-components/native";
-import AppNavigator from "./src/components/AppNavigator";
+import AppShell from "./src/components/AppShell";
 import TrackingPrompt from "./src/components/TrackingPrompt";
 import { SettingsStore, withStores } from "./src/stores";
 import { loadGame, loadPersisted } from "./src/storage";
@@ -66,7 +66,7 @@ function ThemedShell({ children }) {
 // settings, statistics and game are in, and start from them.
 const Shell = withStores(({ askTracking, onTrackingContinue }) => (
   <ThemedShell>
-    <AppNavigator />
+    <AppShell />
     {askTracking && <TrackingPrompt onContinue={onTrackingContinue} />}
   </ThemedShell>
 ));

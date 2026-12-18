@@ -63,7 +63,7 @@ marked with an "ACTION REQUIRED" block, and the 1.0.0 checklist tracks them.
    developer account run a closed test (12 testers, 14 days) before
    production, which is only worth it if the App Store numbers are good
    (ROADMAP.md). minesweeper-mobile's README has the steps.
-5. **Privacy policy.** On tic-tac-toe's site — see [Privacy policy](#privacy-policy).
+5. **Privacy policy — done.** On tic-tac-toe's site — see [Privacy policy](#privacy-policy).
 
 ## Ads and privacy
 
@@ -138,12 +138,15 @@ src/
     saved.js               what is saved, validated on load; the statistics sums
     useLiveState.js        store state that is never read stale
   components/
-    AppNavigator.js        native stack (start, game) with the banner below it
-    StartScreen.js         title, settings, the play panel
-    GameScreen.js          header and an empty table, until the game is built
-    GameHeader.js          back, title, new game
-    Surfaces.js            raised cards and buttons
-    Settings.js            gear sheet: mode, vibration, reset, privacy
+    AppShell.js            the table with the banner below it; the app's one screen
+    GameScreen.js          the table: header, a row per train, the status line, the hand
+    GameHeader.js          settings, the round and its engine, new game
+    TrainRow.js            one train: whose it is, its last tiles, where the next goes
+    Hand.js                the person's tiles along the bottom
+    Domino.js              one tile: pips, coloured pips or numbers
+    RoundSummary.js        a round's result, where the hand was
+    NewGameSheet.js        how many opponents, then Deal
+    Settings.js            gear sheet: mode, tiles, vibration, reset, privacy
     TrackingPrompt.js      the explainer before Apple's tracking alert
     Icons.js               SVG icons (react-native-svg)
     Ads/Banner.js          the banner slot
@@ -151,9 +154,7 @@ src/
 scripts/                   icon, metrics, App Store Connect
 ```
 
-The rules, a first computer opponent and the game store are written and
-tested, but no screen uses them yet: the table is still to design and
-build.
+The app opens straight on the table: the game in progress, or a new one.
 
 ## Releases and store listing
 
@@ -172,18 +173,17 @@ The store copy that outlives any one release is in
 
 ## Privacy policy
 
-**Not written yet.** It will be a page on the Firebase Hosting site that
-serves tic-tac-toe's and Minesweeper's policies, expected at
-<https://app-privacy-policy-2e91e.web.app/mexican-train/>. **Its source goes
-in the tic-tac-toe repo**, at `privacy-policy/mexican-train/index.html`
-beside Minesweeper's, and is published from there (`npx firebase-tools
-deploy --only hosting`, as that repo's README describes). This repo
-deliberately has no Firebase config: a deploy replaces the whole site, so
-deploying from two repos would have each wipe the other's pages.
+A page on the Firebase Hosting site that serves tic-tac-toe's and
+Minesweeper's policies: <https://app-privacy-policy-2e91e.web.app/mexican-train/>
+(live since 2026-12-16). **Its source is in the tic-tac-toe repo**, at
+`privacy-policy/mexican-train/index.html` beside Minesweeper's, and is
+published from there (`npx firebase-tools deploy --only hosting`, as that
+repo's README describes). This repo deliberately has no Firebase config: a
+deploy replaces the whole site, so deploying from two repos would have each
+wipe the other's pages.
 
-Once it is live, the URL goes in the App Store listing and in
-`PRIVACY_POLICY_URL` in `src/components/Settings.js`, which hides its row
-until then.
+The same URL is in the App Store listing and in `PRIVACY_POLICY_URL` in
+`src/components/Settings.js`.
 
 The same site serves `app-ads.txt` at its root, which AdMob requires for app
 verification. AdMob crawls whatever domain the store listing's
@@ -268,9 +268,15 @@ this machine's `JAVA_HOME` points at a JDK that no longer exists.
 ./scripts/icon.py                     # assets/icon.png, adaptive-icon.png
 ```
 
-The icon is a placeholder. There are no screenshot scripts yet: when there
-is a game to capture, bring `scripts/screenshots.sh` over from
-minesweeper-mobile (it builds a Release with ads hidden, pins a clean status
-bar, drives the app with `agent-device` and strips the alpha channel the
-stores reject) and script this app's scenes. Play's feature graphic comes
-from there too, with the Android launch.
+```
+npm run screenshots:iphone            # screenshots/iPhone-17-Pro-Max/
+npm run screenshots:ipad              # screenshots/iPad-Pro-13-inch-M5/
+```
+
+`scripts/screenshots.sh` builds a Release with ads hidden, pins a clean
+status bar, drives the app with `agent-device` through six scenes and strips
+the alpha channel the stores reject. The scenes are numbered 01 to 06, the
+order `npm run release:asc` uploads them in: the table in Paper, in Night
+and with numbers, a round's result, the new-game sheet and Settings.
+`screenshots/` is gitignored. Play's feature graphic and the Android
+script are in minesweeper-mobile, for the Android launch.

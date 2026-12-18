@@ -6,24 +6,19 @@ import Pill from "./Pill";
 import { canShowPrivacyOptions, showPrivacyOptions } from "../ads";
 import { t } from "../strings";
 
-// The settings sheet, opened from the gear on the start screen. Same card
+// The settings sheet, opened from the gear in the table's header. Same card
 // language as TrackingPrompt, and deliberately this short: the theme's Mode,
 // vibration, the one destructive action, and the privacy entry points.
 // Resist additions.
 //
-// A Modal: the banner sits outside the screens (see AppNavigator), and a
-// sheet drawn inside the start screen would leave it uncovered. The Modal
+// A Modal: the banner sits outside the table (see AppShell), and a sheet
+// drawn inside the screen would leave it uncovered. The Modal
 // also gives Android's back button its natural meaning here — close the
 // sheet, not the app.
 
-// ─── ACTION REQUIRED BEFORE THE FIRST STORE BUILD ────────────────────────────
-// The policy will be a page on tic-tac-toe's privacy site
-// (app-privacy-policy-2e91e.web.app/mexican-train/), added and deployed from
-// that repo as minesweeper's was (README, "Privacy policy"). It doesn't
-// exist yet. The row hides itself while this is null; the store listing must
-// point at the same URL.
-// ─────────────────────────────────────────────────────────────────────────────
-const PRIVACY_POLICY_URL = null;
+// A page on tic-tac-toe's privacy site, edited and deployed from that repo
+// (README, "Privacy policy"). The store listing points at the same URL.
+const PRIVACY_POLICY_URL = "https://app-privacy-policy-2e91e.web.app/mexican-train/";
 
 // Views plus a TouchableOpacity close layer, never styled.Pressable: under
 // styled-components 6 + RN 0.86 a styled Pressable renders a collapsed view —
@@ -85,6 +80,14 @@ const Row = styled.View`
   margin-bottom: 18px;
 `;
 
+// The games won, which the button below it clears.
+const Record = styled.Text`
+  font-size: 13px;
+  font-family: ${p => p.theme.fonts.regular};
+  color: ${p => p.theme.inkSoft};
+  margin-bottom: 8px;
+`;
+
 const ActionRow = styled.TouchableOpacity`
   width: 100%;
   height: 44px;
@@ -124,7 +127,10 @@ const Settings = ({ onClose }) => {
     setHaptics,
     setTileFace
   } = SettingsStore.useStore();
-  const { resetStats } = StatsStore.useStore();
+  const {
+    state: { stats },
+    resetStats
+  } = StatsStore.useStore();
 
   // Google's UMP only requires a revisit entry point for users it actually
   // gathered a choice from (EEA/UK); everyone else keeps a shorter sheet.
@@ -190,6 +196,7 @@ const Settings = ({ onClose }) => {
           <Row>
             {[
               ["pips", t("pips")],
+              ["colours", t("colours")],
               ["numbers", t("numbers")]
             ].map(([value, label]) => (
               <Pill
@@ -218,6 +225,9 @@ const Settings = ({ onClose }) => {
             />
           </Row>
 
+          <Record>
+            {stats.played ? t("record", { won: stats.won, played: stats.played }) : t("notPlayed")}
+          </Record>
           <ActionRow
             onPress={confirmResetStats}
             accessibilityRole="button"

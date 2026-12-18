@@ -3,47 +3,58 @@ import { TouchableOpacity, View } from "react-native";
 import styled, { useTheme } from "styled-components/native";
 import { isDouble } from "../mexicanTrain";
 import { t } from "../strings";
-import Domino from "./Domino";
+import Domino, { tileRadius } from "./Domino";
 
-// One train's row on the table: whose it is and how they stand on the left,
-// then the train's last few tiles, the newest at the right-hand end where
-// the next one goes. Earlier tiles run off the left edge — only the end of
-// a train matters to the next move.
+// One train's row on the table: whose it is and how many tiles they hold on
+// the left, then the train's last few tiles, the newest at the right-hand
+// end where the next one goes. Earlier tiles fade out at the left — only
+// the end of a train matters to the next move.
 //
-// A double stands across the line, as on a real table. `covering` rings the
-// last tile: a double waiting to be covered. `onPlay` puts a dashed space
-// after it, the target for the tile the person has picked up.
+// The rows are flat, with a hairline between them. The accent does the
+// marking: a bar at the left edge on the row whose turn it is, "open" by
+// the name of a train anyone may play on, a ring round a double waiting to
+// be covered (`covering`), and the dashed space after the last tile where
+// the tile picked up can go (`onPlay`). A double stands across the line, as
+// on a real table.
 
 export const TRAIN_HALF = 26;
-export const ROW_HEIGHT = 70;
+/** A row's height: 80, or 64 on a short screen (GameScreen decides). */
+export const ROW_HEIGHT = 80;
+export const ROW_HEIGHT_SHORT = 64;
 // As many tiles as can show in the widest row; the rest would be clipped.
 const SHOWN = 8;
+// The ring round a tile: 2 points wide, 2 clear of it.
+export const RING = 4;
 
 const Row = styled.View`
-  height: ${ROW_HEIGHT}px;
-  border-radius: 12px;
-  background-color: ${p => p.theme.table.lane};
+  height: ${p => p.$height}px;
   flex-direction: row;
   align-items: center;
+  border-bottom-width: ${p => (p.$last ? 0 : 1)}px;
+  border-bottom-color: ${p => p.theme.separator};
+`;
+
+const TurnBar = styled.View`
+  position: absolute;
+  left: 0;
+  top: 20px;
+  bottom: 20px;
+  width: 3px;
+  border-top-right-radius: 3px;
+  border-bottom-right-radius: 3px;
+  background-color: ${p => p.theme.table.accent};
 `;
 
 const Who = styled.View`
-  width: 104px;
-  padding-left: 12px;
-  gap: 3px;
+  width: 84px;
+  padding-left: 16px;
+  gap: 2px;
 `;
 
 const NameLine = styled.View`
   flex-direction: row;
-  align-items: center;
+  align-items: baseline;
   gap: 5px;
-`;
-
-const TurnDot = styled.View`
-  width: 8px;
-  height: 8px;
-  border-radius: 4px;
-  background-color: ${p => p.theme.table.accent};
 `;
 
 const Name = styled.Text`
@@ -53,18 +64,10 @@ const Name = styled.Text`
   color: ${p => p.theme.ink};
 `;
 
-const OpenTag = styled.View`
-  padding: 2px 6px;
-  border-radius: 6px;
-  background-color: ${p => p.theme.ink};
-`;
-
-const OpenText = styled.Text`
-  font-size: 10px;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  font-family: ${p => p.theme.fonts.bold};
-  color: ${p => p.theme.onInk};
+const Open = styled.Text`
+  font-size: 11px;
+  font-family: ${p => p.theme.fonts.semibold};
+  color: ${p => p.theme.table.accent};
 `;
 
 const Sub = styled.Text`
@@ -79,22 +82,35 @@ const Track = styled.View`
   flex-direction: row;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
-  padding-right: 8px;
+  gap: 3px;
+  padding-right: 12px;
   overflow: hidden;
 `;
 
-const Covering = styled.View`
-  padding: 2px;
-  border-radius: 10px;
-  border-width: 3px;
-  border-color: ${p => p.theme.table.accent};
+// The left end of the track fading into the table: strips of the
+// background, each fainter than the last. React Native has no mask.
+const FADE = [1, 0.85, 0.7, 0.55, 0.4, 0.25, 0.12];
+const Fade = styled.View`
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  flex-direction: row;
+`;
+const FadeStrip = styled.View`
+  width: 3.5px;
+  background-color: ${p => p.theme.background};
 `;
 
-const SlotText = styled.Text`
-  font-size: 12px;
-  font-family: ${p => p.theme.fonts.semibold};
-  color: ${p => p.theme.ink};
+const Ring = styled.View`
+  position: absolute;
+  top: ${-RING}px;
+  left: ${-RING}px;
+  right: ${-RING}px;
+  bottom: ${-RING}px;
+  border-width: 2px;
+  border-radius: ${tileRadius(TRAIN_HALF) + RING}px;
+  border-color: ${p => p.theme.table.accent};
 `;
 
 const TrainRow = ({
@@ -108,24 +124,22 @@ const TrainRow = ({
   covering,
   engine,
   face,
+  height = ROW_HEIGHT,
+  last,
   slotLabel,
   onPlay
 }) => {
   const theme = useTheme();
   const shown = tiles.slice(-SHOWN);
   return (
-    <Row>
+    <Row $height={height} $last={last}>
+      {onTurn && <TurnBar />}
       <Who accessible accessibilityLabel={[label, open && t("open"), sub].filter(Boolean).join(", ")}>
         <NameLine>
-          {onTurn && <TurnDot />}
           <Name numberOfLines={1}>{name}</Name>
-          {open && (
-            <OpenTag>
-              <OpenText>{t("open")}</OpenText>
-            </OpenTag>
-          )}
+          {open && <Open>{t("open")}</Open>}
         </NameLine>
-        <Sub numberOfLines={1}>{sub}</Sub>
+        <Sub numberOfLines={1}>{sub || " "}</Sub>
       </Who>
       <Track>
         {shown.length === 0 && <Sub>{t("startsOn", { n: engine })}</Sub>}
@@ -141,29 +155,37 @@ const TrainRow = ({
             />
           );
           return covering && i === shown.length - 1 ? (
-            <Covering key="covering">{domino}</Covering>
+            <View key="covering">
+              {domino}
+              <Ring pointerEvents="none" />
+            </View>
           ) : (
             domino
           );
         })}
+        <Fade pointerEvents="none">
+          {FADE.map(opacity => (
+            <FadeStrip key={opacity} style={{ opacity }} />
+          ))}
+        </Fade>
         {onPlay && (
           <TouchableOpacity
             onPress={() => onPlay(train)}
             activeOpacity={0.6}
             accessibilityRole="button"
             accessibilityLabel={slotLabel}
-            style={{
-              width: 56,
-              height: 44,
-              borderRadius: 8,
-              borderWidth: 2,
-              borderStyle: "dashed",
-              borderColor: theme.ink,
-              justifyContent: "center",
-              alignItems: "center"
-            }}
+            style={{ width: 60, height: 44, justifyContent: "center", alignItems: "center" }}
           >
-            <SlotText>{t("playHere")}</SlotText>
+            <View
+              style={{
+                width: TRAIN_HALF * 2,
+                height: TRAIN_HALF,
+                borderRadius: tileRadius(TRAIN_HALF),
+                borderWidth: 1.5,
+                borderStyle: "dashed",
+                borderColor: theme.table.accent
+              }}
+            />
           </TouchableOpacity>
         )}
       </Track>

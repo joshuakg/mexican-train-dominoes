@@ -4,10 +4,9 @@ Mexican Train Dominoes, earning through AdMob. Set up on 2026-12-14 from
 `../minesweeper-mobile` (itself from `../tic-tac-toe-mobile`, the same
 developer's live app) and built on the same stack and conventions: Expo SDK
 57, React Native 0.86, styled-components, state in `@shipt/osmosis` stores.
-**The app shell, the rules and the game store exist; no screen plays the
-game yet**
-(`docs/releases/1.0.0.md` has what is left). Not on a store, and none of the store, AdMob or
-EAS setup has been done. **1.0.0 launches on the App Store only.** The
+**The game is playable** and on TestFlight as 0.1.0, not yet on a store
+(`docs/releases/1.0.0.md` has what is left before 1.0.0). **1.0.0 launches
+on the App Store only.** The
 README covers setup, ads and privacy, and the build and release mechanics —
 read the relevant section before touching builds, ads or native config.
 
@@ -44,8 +43,8 @@ several times what a tic-tac-toe install does in its first month?
   `docs/`; what's worth keeping goes into the release doc's implementation
   notes once built.
 - `../minesweeper-mobile` — where to fetch what was left behind at setup:
-  the screenshot scripts, the Play feature graphic, the rewarded ad, saved
-  games, the daily board, streak reminders, the Classic themes.
+  the Android screenshot script, the Play feature graphic, the rewarded
+  ad, the daily board, streak reminders, the Classic themes.
 
 ## Releases
 
@@ -83,6 +82,17 @@ several times what a tic-tac-toe install does in its first month?
     tic-tac-toe and Minesweeper; the metrics key can't write.
   - **Still by hand:** privacy labels, age rating, App Review's contact
     details, pricing, and all of Play Console.
+- **Screenshots:** `npm run screenshots:iphone` (6.9", iPhone 17 Pro Max)
+  and `screenshots:ipad` (13") capture six scripted scenes; check the
+  required sizes in App Store Connect first (the table is at the top of
+  `scripts/screenshots.sh`).
+  - The files are numbered 01 to 06 and uploaded in file-name order; the
+    first three are what search results show.
+  - A scene is the same table every run: screenshot builds deal from a
+    fixed seed, the computer players are deterministic, and the script
+    always plays the first raised tile on the first train it fits. A
+    change to the rules, the opponent or the hand's order changes every
+    scene, so look at them again after one.
 - The project starts at 0.1.0. `npm run version:major` makes it 1.0.0 for
   the launch; after that `npm run version:minor` commits and tags a release.
   `npm run build:submit` builds iOS and auto-submits it. Never run a build,
@@ -98,20 +108,19 @@ several times what a tic-tac-toe install does in its first month?
   - GitHub: `joshuakg/mexican-train-dominoes`
 - **Not set up yet** (README, "One-time setup"), each marked ACTION REQUIRED
   where its value goes:
-  - the privacy policy page (`PRIVACY_POLICY_URL` in `Settings.js`)
+  - Android's AdMob app and units
   - the Analytics Reports request, which needs an Admin key once
 
   A production build of a platform refuses to start without its real AdMob
   app ID.
-- **The privacy policy will be a page on tic-tac-toe's site**
-  (`app-privacy-policy-2e91e.web.app/mexican-train/`), added and deployed
+- **The privacy policy is a page on tic-tac-toe's site**
+  (`app-privacy-policy-2e91e.web.app/mexican-train/`), edited and deployed
   from the tic-tac-toe repo (`privacy-policy/mexican-train/`). Never add
   Firebase hosting config here: a deploy replaces the whole site.
 
 ## Metrics
 
-Same scripts as tic-tac-toe-mobile and minesweeper-mobile, waiting on IDs
-this app doesn't have yet.
+Same scripts as tic-tac-toe-mobile and minesweeper-mobile.
 
 - `npm run metrics:pull` — daily sales (first downloads, redownloads, updates,
   by country, device and version) into `metrics/`. Sales rows cover every app
@@ -152,9 +161,11 @@ this app doesn't have yet.
   `styled.View` plus `TouchableOpacity` — see `Settings.js`.
 - Absolutely positioned children of the SafeAreaView ignore its insets;
   anchor them inside a container, or offset them by `useSafeAreaInsets()`.
-- Two screens on React Navigation's native stack (`AppNavigator.js`): start
-  and game. The one banner sits below the stack — never put a second one
-  inside a screen.
+- **One screen, the table** (`AppShell.js`): the app opens on the game in
+  progress, or deals one. No start screen and no navigation; Settings and
+  the new-game sheet are Modals. The one banner sits below the table —
+  never put a second one inside the screen. (`@react-navigation` is still
+  in `package.json`, unused; taking it out is a native change.)
 - **Two themes, one set of screens** (`src/theme.js`): Paper (light) and
   Night (dark), carried over from Minesweeper. Settings picks the Mode.
   - Every colour and font comes from the theme; nothing hard-codes one.
@@ -162,19 +173,28 @@ this app doesn't have yet.
   - **Text sets `font-family: ${p => p.theme.fonts.<weight>}`, never a
     font-weight.** The fonts are custom, and Android ignores `fontWeight`
     for those.
-  - `theme.table` is the game's look: the train rows, the tiles, the pip
-    colours and the one accent. Tiles are ivory in both themes. Every pip
-    colour must pass 4.5:1 on a tile's face, and a tile must stand out 3:1
-    from what it lies on, by its face or its line; `theme.test.js` checks.
-- **The table is `GameScreen.js`**, built from `TrainRow`, `Hand`, `Domino`
-  and `RoundSummary`.
+  - `theme.table` is the game's look: the tiles, the pip colours and the
+    one accent, which does all the marking (whose turn, an open train, the
+    tile picked up, where it can go, a double to cover). Tiles are ivory in
+    both themes. Every pip colour must pass 4.5:1 on a tile's face, the
+    accent 4.5:1 on the background, and a tile must stand out 3:1 from the
+    table, by its face or its line; `theme.test.js` checks.
+- **The table is `GameScreen.js`**, built from `GameHeader`, `TrainRow`,
+  `Hand`, `Domino`, `RoundSummary` and `NewGameSheet`, to Claude Design's
+  canvas "Mexican Train: the table" (revised 2026-12-17).
+  - **The number of opponents is chosen in the new-game sheet** and
+    nowhere else; nothing changes until Deal.
+  - **A round's result takes the hand's place**; it is not a sheet, so the
+    trains stay in view.
   - **A move is two taps**: a tile in the hand, then the dashed space on a
     train. Two taps even when one train fits: there is no undo.
   - **Never dim a tile.** Unplayable tiles still have to be read; playable
     ones are raised instead.
   - Dominoes are plain memoised views styled inline, not styled-components:
     a table shows forty or more.
-  - What a tile shows (pips or numbers) is the settings store's `tileFace`.
+  - What a tile shows is the settings store's `tileFace`: `pips` (one
+    colour, the default), `colours` (a colour for each number) or
+    `numbers`.
 - `ios/` and `android/` are generated and gitignored. Change `app.config.js`
   or `plugins/`, then `npx expo prebuild --clean`; never hand-edit them.
 - **State is three osmosis stores** (`src/stores/`): settings, statistics
@@ -182,8 +202,8 @@ this app doesn't have yet.
   last, since it reads the statistics store.
   - **The person is player 0** (`YOU`); the other seats are the computer.
     `advance` plays one computer action, and `useOpponentTurns` calls it on
-    a timer — only while the screen using it is active, so nothing is
-    played out of sight.
+    a timer — not while a sheet is open, so nothing is played out of
+    sight.
   - **Ads stay out of the store.** The screen calls
     `showInterstitialThen(dealNextRound)` between rounds.
   - **A store's functions are created once and read state through

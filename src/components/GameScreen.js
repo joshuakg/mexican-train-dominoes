@@ -1,37 +1,32 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, useWindowDimensions } from "react-native";
+import { useWindowDimensions } from "react-native";
 import styled from "styled-components/native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { showInterstitialThen } from "../ads";
-import {
-  ROUNDS,
-  canDraw,
-  canPass,
-  handPips,
-  legalMoves,
-  mexicanTrain,
-  trainEnd
-} from "../mexicanTrain";
+import { ROUNDS, canDraw, canPass, legalMoves, mexicanTrain, trainEnd } from "../mexicanTrain";
 import { GameStore, SettingsStore, YOU, useOpponentTurns } from "../stores";
 import { t } from "../strings";
 import GameHeader from "./GameHeader";
 import Hand from "./Hand";
+import NewGameSheet from "./NewGameSheet";
 import RoundSummary from "./RoundSummary";
-import TrainRow from "./TrainRow";
+import Settings from "./Settings";
+import TrainRow, { ROW_HEIGHT, ROW_HEIGHT_SHORT } from "./TrainRow";
 
-// The table (the December 2026 design; docs/releases/1.0.0.md). Top to
-// bottom: the header, a row for each train — the Mexican train, the
-// computer players', then the person's own, nearest their hand — one line
-// saying what to do, and the hand.
+// The table, and the app's only screen (the December 2026 design as Claude
+// Design revised it on 2026-12-17; docs/releases/1.0.0.md). Top to bottom:
+// the header, a row for each train — the Mexican train, the computer
+// players', then the person's own, nearest their hand — one quiet line
+// saying what is going on, and the hand along the bottom.
 //
 // A move is two taps: a tile in the hand, which lifts, then the dashed
 // space at the end of a train it fits. Two taps even when only one train
 // fits, because there is no taking a tile back.
 //
-// The computer players move on a timer while this screen is in front
-// (useOpponentTurns). A round's end puts a sheet over the table.
+// The computer players move on a timer (useOpponentTurns), and wait while a
+// sheet is open. A round's end puts the result where the hand was.
 //
-// The banner sits below both screens — see AppNavigator.
+// The banner sits below this screen — see AppShell.
 
 const Screen = styled(SafeAreaView)`
   flex: 1;
@@ -46,34 +41,31 @@ const Content = styled.View`
   align-self: center;
 `;
 
-const Top = styled.View`
-  padding: 8px 12px 0;
-`;
-
 const Rows = styled.View`
-  margin-top: 6px;
-  gap: 6px;
+  padding-top: 4px;
 `;
 
+// The space between the trains and the hand, with the line at its foot.
 const StatusLine = styled.View`
-  height: 56px;
-  padding: 0 16px;
+  flex-grow: 1;
+  min-height: 56px;
+  padding: 0 16px 4px;
   flex-direction: row;
-  align-items: center;
-  justify-content: ${p => (p.$split ? "space-between" : "center")};
+  align-items: flex-end;
+  justify-content: space-between;
   gap: 12px;
 `;
 
 const Status = styled.Text`
   flex-shrink: 1;
-  font-size: 16px;
-  font-family: ${p => p.theme.fonts.semibold};
-  color: ${p => p.theme.ink};
+  font-size: 15px;
+  font-family: ${p => p.theme.fonts.regular};
+  color: ${p => p.theme.inkSoft};
 `;
 
 const Action = styled.TouchableOpacity`
   height: 44px;
-  padding: 0 22px;
+  padding: 0 20px;
   border-radius: 12px;
   background-color: ${p => p.theme.ink};
   justify-content: center;
@@ -86,28 +78,14 @@ const ActionText = styled.Text`
   color: ${p => p.theme.onInk};
 `;
 
-const HandPanel = styled.View`
+const Spacer = styled.View`
   flex: 1;
-  padding: 12px ${p => p.$pad}px 0;
-  border-top-left-radius: 18px;
-  border-top-right-radius: 18px;
-  background-color: ${p => p.theme.card};
-`;
-
-const HandHead = styled.View`
-  flex-direction: row;
-  justify-content: space-between;
-  gap: 8px;
-`;
-
-const Small = styled.Text`
-  font-size: 13px;
-  font-family: ${p => p.theme.fonts.regular};
-  color: ${p => p.theme.inkSoft};
 `;
 
 const MAX_WIDTH = 520;
-const HAND_PAD = 12;
+// What the header, the status line, two rows of the hand, the banner and
+// the insets take of the screen's height; the trains share the rest.
+const AROUND_THE_ROWS = 418;
 
 // The hand in the order it is shown: heaviest end first. Each keeps its
 // place in the game's hand, which is what a move is made with.
@@ -117,19 +95,18 @@ const sorted = (hand, playable) =>
     .sort((a, b) => b.tile[1] - a.tile[1] || b.tile[0] - a.tile[0]);
 
 // Three wordings of one sentence, by whose train it is about.
-const byTrain = (game, train, keys, names, params = {}) => {
-  if (train === mexicanTrain(game)) return t(keys.mexican, params);
-  if (train === YOU) return t(keys.yours, params);
-  return t(keys.of, { ...params, name: names[train] });
+const byTrain = (game, train, keys, names) => {
+  if (train === mexicanTrain(game)) return t(keys.mexican);
+  if (train === YOU) return t(keys.yours);
+  return t(keys.of, { name: names[train] });
 };
 
-const COVER = { yours: "coverYours", mexican: "coverMexican", of: "coverOf" };
 const PLAY_ON = { yours: "playOnYours", mexican: "playOnMexican", of: "playOnOf" };
 const TRAIN = { yours: "trainYours", mexican: "trainMexican", of: "trainOf" };
 
-const GameScreen = ({ navigation }) => {
+const GameScreen = () => {
   const {
-    state: { game },
+    state: { game, opponents },
     startGame,
     playTile,
     drawTile,
@@ -137,20 +114,14 @@ const GameScreen = ({ navigation }) => {
     dealNextRound
   } = GameStore.useStore();
   const { tileFace } = SettingsStore.useStore().state;
-  const { width } = useWindowDimensions();
+  const { height } = useWindowDimensions();
 
-  // Nothing is played while another screen is in front.
-  const [focused, setFocused] = useState(true);
-  useEffect(() => {
-    const offs = [
-      navigation.addListener("focus", () => setFocused(true)),
-      navigation.addListener("blur", () => setFocused(false))
-    ];
-    return () => offs.forEach(off => off());
-  }, [navigation]);
-  useOpponentTurns(focused);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [newGameOpen, setNewGameOpen] = useState(false);
+  // Nothing is played behind a sheet.
+  useOpponentTurns(!settingsOpen && !newGameOpen);
 
-  // Opening the table with no game saved deals one.
+  // Opening the app with no game saved deals one.
   useEffect(() => {
     if (!game) startGame();
   }, [game, startGame]);
@@ -173,33 +144,47 @@ const GameScreen = ({ navigation }) => {
     [picked, playTile]
   );
 
-  const confirmNewGame = () => {
-    Alert.alert(t("newGameConfirmTitle"), t("newGameConfirmBody"), [
-      { text: t("cancel"), style: "cancel" },
-      { text: t("newGame"), style: "destructive", onPress: () => startGame() }
-    ]);
-  };
+  const over = Boolean(game) && game.status === "gameOver";
 
   // A break in play, which is where an interstitial may come (src/ads.js
   // decides whether one does): the next deal is waiting behind it.
-  const next = () =>
-    showInterstitialThen(() => (game.status === "gameOver" ? startGame() : dealNextRound()));
+  const dealRound = () => showInterstitialThen(() => dealNextRound());
+  const dealGame = count => {
+    setNewGameOpen(false);
+    // Leaving a game part-way is no break; a finished one is.
+    if (over) showInterstitialThen(() => startGame(count));
+    else startGame(count);
+  };
+
+  const sheets = (
+    <>
+      {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} />}
+      {newGameOpen && (
+        <NewGameSheet
+          opponents={opponents}
+          replacing={Boolean(game) && !over}
+          onDeal={dealGame}
+          onClose={() => setNewGameOpen(false)}
+        />
+      )}
+    </>
+  );
 
   const header = (
     <GameHeader
       title={game ? t("roundOf", { round: game.round + 1, rounds: ROUNDS }) : t("appTitle")}
-      onBack={() => navigation.goBack()}
-      onRestart={confirmNewGame}
-      canRestart={Boolean(game)}
+      engine={game ? game.engine : undefined}
+      face={tileFace}
+      onSettings={() => setSettingsOpen(true)}
+      onNewGame={() => setNewGameOpen(true)}
     />
   );
 
   if (!game) {
     return (
       <Screen edges={["top", "left", "right"]}>
-        <Content $maxWidth={MAX_WIDTH}>
-          <Top>{header}</Top>
-        </Content>
+        <Content $maxWidth={MAX_WIDTH}>{header}</Content>
+        {sheets}
       </Screen>
     );
   }
@@ -208,18 +193,15 @@ const GameScreen = ({ navigation }) => {
   const mine = playing && game.turn === YOU;
   const slots = picked === null ? [] : moves.filter(m => m.tile === picked).map(m => m.train);
 
+  // Blank while the person has a move: the raised tiles say so.
   let status = "";
   let action = null;
-  if (mine && picked !== null) {
-    const tile = game.hands[YOU][picked];
-    status = t("pickTrain", { a: tile[1], b: tile[0] });
-  } else if (mine && moves.length) {
-    status =
-      game.openDouble === null
-        ? t("yourTurn")
-        : byTrain(game, game.openDouble, COVER, names, { n: trainEnd(game, game.openDouble) });
+  if (mine && moves.length) {
+    if (game.openDouble !== null) {
+      status = t("coverDouble", { n: trainEnd(game, game.openDouble) });
+    }
   } else if (mine && canDraw(game)) {
-    status = t("nothingFits");
+    status = t("nothingFitsLeft", { count: game.boneyard.length });
     action = { label: t("drawTile"), onPress: drawTile };
   } else if (mine && canPass(game)) {
     status = game.drawn ? t("stillNothing") : t("nothingFits");
@@ -229,78 +211,71 @@ const GameScreen = ({ navigation }) => {
   }
 
   const order = [mexicanTrain(game), ...game.hands.map((h, seat) => seat).reverse()];
-  const tiles = game.hands[YOU].length;
+  const rowHeight = Math.max(
+    ROW_HEIGHT_SHORT,
+    Math.min(ROW_HEIGHT, Math.floor((height - AROUND_THE_ROWS) / order.length))
+  );
 
   return (
     <Screen edges={["top", "left", "right"]}>
       <Content $maxWidth={MAX_WIDTH}>
-        <Top>
-          {header}
-          <Rows>
-            {order.map(train => {
-              const mexican = train === mexicanTrain(game);
-              const held = mexican ? 0 : game.hands[train].length;
-              const sub = mexican
-                ? t("anyoneCanPlay")
-                : t(held === 1 ? "tileAndTotal" : "tilesAndTotal", {
-                    tiles: held,
-                    total: game.totals[train]
-                  });
-              return (
-                <TrainRow
-                  key={train}
-                  train={train}
-                  name={mexican ? t("mexican") : names[train]}
-                  label={byTrain(game, train, TRAIN, names)}
-                  sub={sub}
-                  tiles={game.trains[train].tiles}
-                  open={!mexican && game.trains[train].open}
-                  onTurn={playing && game.turn === train}
-                  covering={game.openDouble === train}
-                  engine={game.engine}
-                  face={tileFace}
-                  slotLabel={byTrain(game, train, PLAY_ON, names)}
-                  onPlay={slots.includes(train) ? playOn : undefined}
-                />
-              );
-            })}
-          </Rows>
-        </Top>
-        <StatusLine $split={Boolean(action)}>
-          <Status numberOfLines={2} accessibilityLiveRegion="polite">
-            {status}
-          </Status>
-          {action && (
-            <Action
-              onPress={action.onPress}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel={action.label}
-            >
-              <ActionText>{action.label}</ActionText>
-            </Action>
-          )}
-        </StatusLine>
-        <HandPanel $pad={HAND_PAD}>
-          <HandHead>
-            <Small numberOfLines={1}>
-              {t(tiles === 1 ? "handLabelOne" : "handLabel", {
-                tiles,
-                points: handPips(game.hands[YOU])
-              })}
-            </Small>
-            <Small numberOfLines={1}>{t("leftToDraw", { count: game.boneyard.length })}</Small>
-          </HandHead>
-          <Hand
-            tiles={hand}
-            width={Math.min(width, MAX_WIDTH) - HAND_PAD * 2}
-            selected={picked}
-            face={tileFace}
-            onPick={pick}
-          />
-        </HandPanel>
-        {!playing && <RoundSummary game={game} names={names} onNext={next} />}
+        {header}
+        <Rows>
+          {order.map((train, i) => {
+            const mexican = train === mexicanTrain(game);
+            const held = mexican ? 0 : game.hands[train].length;
+            return (
+              <TrainRow
+                key={train}
+                train={train}
+                name={mexican ? t("mexican") : names[train]}
+                label={byTrain(game, train, TRAIN, names)}
+                sub={mexican ? "" : t(held === 1 ? "tileHeld" : "tilesHeld", { tiles: held })}
+                tiles={game.trains[train].tiles}
+                open={!mexican && game.trains[train].open}
+                onTurn={playing && game.turn === train}
+                covering={playing && game.openDouble === train}
+                engine={game.engine}
+                face={tileFace}
+                height={rowHeight}
+                last={i === order.length - 1}
+                slotLabel={byTrain(game, train, PLAY_ON, names)}
+                onPlay={slots.includes(train) ? playOn : undefined}
+              />
+            );
+          })}
+        </Rows>
+        {playing ? (
+          <>
+            <StatusLine>
+              <Status numberOfLines={2} accessibilityLiveRegion="polite">
+                {status}
+              </Status>
+              {action && (
+                <Action
+                  onPress={action.onPress}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={action.label}
+                >
+                  <ActionText>{action.label}</ActionText>
+                </Action>
+              )}
+            </StatusLine>
+            <Hand tiles={hand} selected={picked} face={tileFace} onPick={pick} />
+          </>
+        ) : (
+          <>
+            <Spacer />
+            <RoundSummary
+              game={game}
+              names={names}
+              onNext={over ? () => setNewGameOpen(true) : dealRound}
+            />
+          </>
+        )}
       </Content>
+      {sheets}
     </Screen>
   );
 };

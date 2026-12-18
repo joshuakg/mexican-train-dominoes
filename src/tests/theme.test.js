@@ -22,7 +22,7 @@ describe("themes", () => {
   });
 
   // Every other pair of text and surface the components draw: the settings
-  // sheet, pills, quiet buttons, raised cards.
+  // sheets, pills, quiet buttons, the table itself.
   test.each(Object.keys(THEMES))("%s: text reads on every surface it sits on", name => {
     const t = THEMES[name];
     const pairs = [
@@ -31,41 +31,31 @@ describe("themes", () => {
       [t.inkSoft, t.inkFaint],
       [t.ink, t.inkFaint],
       [t.onInk, t.ink],
-      [t.ink, t.raised.face],
-      [t.inkSoft, t.raised.face],
-      [t.ink, t.button.face]
+      [t.ink, t.background],
+      [t.inkSoft, t.background]
     ];
     for (const [text, surface] of pairs) {
       expect([text, surface, contrast(text, surface) >= 4.5]).toEqual([text, surface, true]);
     }
   });
 
-  // The start screen's play panel and readouts.
-  test.each(Object.keys(THEMES))("%s: the hero panel and readouts read", name => {
-    const { hero, chip } = THEMES[name];
-    expect(contrast(hero.title, hero.background)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(hero.subtitle, hero.background)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(hero.readout.color, hero.readout.background)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(chip.color, chip.background)).toBeGreaterThanOrEqual(4.5);
-  });
-
-  // The table: every number's colour on a tile's face, the text on a
-  // train's row, and a tile against what it lies on — by its face, or else
-  // by the line round it.
+  // The table: the pips on a tile's face, in one colour or one for each
+  // number; the accent, which is text ("open") as well as marks; and a tile
+  // against the table — by its face, or else by the line round it.
   test.each(Object.keys(THEMES))("%s: the dominoes and the train rows read", name => {
     const t = THEMES[name];
-    const { lane, accent, tile, pips } = t.table;
+    const { accent, tile, pips } = t.table;
+    expect(contrast(tile.pip, tile.face)).toBeGreaterThanOrEqual(7);
     expect(pips).toHaveLength(13);
     pips.forEach((pip, n) => {
       expect([n, contrast(pip, tile.face) >= 4.5]).toEqual([n, true]);
     });
-    expect(contrast(t.ink, lane)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(t.inkSoft, lane)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(accent, lane)).toBeGreaterThanOrEqual(3);
-    for (const surface of [lane, t.card]) {
-      const seen = Math.max(contrast(tile.face, surface), contrast(tile.line, surface));
-      expect([surface, seen >= 3]).toEqual([surface, true]);
-    }
+    expect(contrast(accent, t.background)).toBeGreaterThanOrEqual(4.5);
+    const seen = Math.max(
+      contrast(tile.face, t.background),
+      tile.line ? contrast(tile.line, t.background) : 0
+    );
+    expect(seen).toBeGreaterThanOrEqual(3);
   });
 
   test("the dark theme is marked dark, for the status bar", () => {

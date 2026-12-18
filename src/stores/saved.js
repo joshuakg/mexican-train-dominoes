@@ -17,7 +17,7 @@ import { MAX_PIP, MAX_PLAYERS, MIN_PLAYERS, ROUNDS, fullSet, handPips } from "..
 export const DEFAULT_OPPONENTS = 3;
 
 /** What a domino can show. The first is the default. */
-export const TILE_FACES = ["pips", "numbers"];
+export const TILE_FACES = ["pips", "colours", "numbers"];
 
 // Games finished and games won. What else is worth keeping (lowest score,
 // rounds won) depends on the rules 1.0.0 settles on.
@@ -44,8 +44,8 @@ export const validSaved = saved => {
     // The theme's Mode: "system" (shown as Automatic) follows the device.
     appearance: ["system", "light", "dark"].includes(s.appearance) ? s.appearance : "system",
     haptics: typeof s.haptics === "boolean" ? s.haptics : true,
-    // What a domino shows: pips, or numbers for anyone who finds twelve
-    // small dots hard to read.
+    // What a domino shows: pips, pips in a colour for each number, or
+    // numbers for anyone who finds twelve small dots hard to read.
     tileFace: TILE_FACES.includes(s.tileFace) ? s.tileFace : "pips",
     // The number of opponents last played against: a new game offers it.
     opponents:
