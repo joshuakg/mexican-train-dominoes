@@ -6,6 +6,7 @@ import { newGame, nextRound, seededRandom } from "../mexicanTrain";
 import { GameStore, OPPONENT_DELAY_MS, SettingsStore, StatsStore, YOU, withStores } from "../stores";
 import { night, paper } from "../theme";
 import GameScreen from "../components/GameScreen";
+import { RESULT_HOLD_MS } from "../components/RoundSummary";
 import Settings from "../components/Settings";
 
 // A smoke test of the table and its two sheets: they mount, and
@@ -110,6 +111,9 @@ describe("the table", () => {
     expect(game.status).toBe("roundOver");
     expect(texts(tree)).toContain("Lowest total wins");
     expect(buttons(tree, /, can be played$/)).toHaveLength(0);
+    // A tap meant for a tile, landing as the round ends, deals nothing.
+    expect(button(tree, "Deal round 2")).toBeUndefined();
+    act(() => jest.advanceTimersByTime(RESULT_HOLD_MS));
     press(tree, "Deal round 2");
     expect(GameStore.state.game.round).toBe(1);
     expect(GameStore.state.game.status).toBe("playing");
@@ -178,6 +182,7 @@ describe("the table", () => {
     playRound(tree);
     expect(GameStore.state.game.status).toBe("gameOver");
     expect(texts(tree)).toContain("Final scores");
+    act(() => jest.advanceTimersByTime(RESULT_HOLD_MS));
     const [summary] = buttons(tree, /^New game$/).slice(-1);
     act(() => summary.props.onPress());
     expect(texts(tree)).not.toContain("This ends the game in progress.");

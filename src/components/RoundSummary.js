@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import styled from "styled-components/native";
 import { YOU } from "../stores";
@@ -11,6 +11,12 @@ import { t } from "../strings";
 //
 // Not a sheet: the trains stay in view above it, as the round left them.
 // `names` are the players' names in seat order.
+//
+// The button sits where the hand's tiles were a moment ago, and a round
+// can end on a computer player's move, mid-tap. So it holds for a moment,
+// dimmed, before it takes a press: a tap meant for a tile deals nothing.
+
+export const RESULT_HOLD_MS = 1500;
 
 const Panel = styled.View`
   padding: 16px 16px 18px;
@@ -63,6 +69,7 @@ const Action = styled.TouchableOpacity`
   background-color: ${p => p.theme.ink};
   justify-content: center;
   align-items: center;
+  opacity: ${p => (p.$held ? 0.35 : 1)};
 `;
 
 const ActionText = styled.Text`
@@ -83,6 +90,11 @@ const title = (game, names) => {
 const RoundSummary = ({ game, names, onNext }) => {
   const over = game.status === "gameOver";
   const seats = game.totals.map((total, seat) => seat).sort((a, b) => game.totals[a] - game.totals[b]);
+  const [held, setHeld] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setHeld(false), RESULT_HOLD_MS);
+    return () => clearTimeout(timer);
+  }, []);
   const action = over ? t("newGame") : t("dealRound", { round: game.round + 2 });
   return (
     <Panel>
@@ -105,7 +117,15 @@ const RoundSummary = ({ game, names, onNext }) => {
           </Line>
         ))}
       </View>
-      <Action onPress={onNext} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={action}>
+      <Action
+        onPress={held ? undefined : onNext}
+        disabled={held}
+        $held={held}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={action}
+        accessibilityState={{ disabled: held }}
+      >
         <ActionText>{action}</ActionText>
       </Action>
     </Panel>

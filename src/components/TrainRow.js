@@ -117,6 +117,7 @@ const TrainRow = ({
   train,
   name,
   sub,
+  score,
   label,
   tiles,
   open,
@@ -134,12 +135,13 @@ const TrainRow = ({
   return (
     <Row $height={height} $last={last}>
       {onTurn && <TurnBar />}
-      <Who accessible accessibilityLabel={[label, open && t("open"), sub].filter(Boolean).join(", ")}>
+      <Who accessible accessibilityLabel={[label, open && t("open"), sub, score].filter(Boolean).join(", ")}>
         <NameLine>
           <Name numberOfLines={1}>{name}</Name>
           {open && <Open>{t("open")}</Open>}
         </NameLine>
         <Sub numberOfLines={1}>{sub || " "}</Sub>
+        {score ? <Sub numberOfLines={1}>{score}</Sub> : null}
       </Who>
       <Track>
         {shown.length === 0 && <Sub>{t("startsOn", { n: engine })}</Sub>}

@@ -231,6 +231,11 @@ const GameScreen = () => {
                 name={mexican ? t("mexican") : names[train]}
                 label={byTrain(game, train, TRAIN, names)}
                 sub={mexican ? "" : t(held === 1 ? "tileHeld" : "tilesHeld", { tiles: held })}
+                score={
+                  mexican
+                    ? ""
+                    : t(game.totals[train] === 1 ? "point" : "points", { points: game.totals[train] })
+                }
                 tiles={game.trains[train].tiles}
                 open={!mexican && game.trains[train].open}
                 onTurn={playing && game.turn === train}

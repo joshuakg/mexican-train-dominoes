@@ -45,6 +45,9 @@ const en = {
   // How many tiles a player holds.
   tilesHeld: "{tiles} tiles",
   tileHeld: "1 tile",
+  // A player's total so far, under the tiles they hold. Lowest wins.
+  points: "{points} points",
+  point: "1 point",
   // A train anyone may play on, because its owner passed.
   open: "open",
   // An empty train: the number its first tile has to match.
